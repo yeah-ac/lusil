@@ -480,7 +480,7 @@ async function handle(req, res) {
     if (path === '/api/people') return sendJson(res, 200, store.peopleOverview());
     if (path === '/api/bursts') return sendJson(res, 200, { groups: store.bursts() });
     if (path === '/api/privacy/audit') return sendJson(res, 200, { issues: await privacy.audit() });
-    if (path === '/api/storage') return sendJson(res, 200, await storageReport({ config, store, backupConfigured: backup.status().configured }));
+    if (path === '/api/storage') return sendJson(res, 200, await storageReport({ config, store }));
     if (path === '/api/clip/search') {
       const results = await clip.search(url.searchParams.get('q') || '');
       return sendJson(res, 200, { results: results.flatMap((r) => store.keysForIds([r.id]).map((key) => ({ key, score: r.score }))) });
@@ -639,7 +639,8 @@ async function handle(req, res) {
           }
         }
         const previous = new Set((settings.get('watch').folders || []).map((f) => f.id));
-        settings.replace(body.section, { ...settings.get(body.section), ...body.value });
+        if (body.section === 'backup') backup.configure(body.value);
+        else settings.replace(body.section, { ...settings.get(body.section), ...body.value });
         if (body.section === 'watch') {
           // New folders: skip what's already there unless asked to import it.
           for (const f of body.value.folders || []) if (!previous.has(f.id) && !f.importExisting) watcher.baseline(f);
@@ -651,6 +652,7 @@ async function handle(req, res) {
       case '/api/privacy/apply':
         return sendJson(res, 200, { fixed: await privacy.apply(keysFromBody(body)) });
       case '/api/backup/run':
+        if (backup.running) throw new Error('A backup is already running.');
         backup.run();
         return sendJson(res, 200, { ok: true });
       case '/api/xmp/write':

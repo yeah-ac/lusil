@@ -447,36 +447,114 @@ function ThemesView({ themes, current, photos, siteUrl, siteName, actions }) {
     </div>`;
 }
 
-/** Settings → Storage: how much room the repository, the deploy and the originals take. */
-function StorageView({ storage, onRefresh, backupLink }) {
-  const { deploy, repo, published, originals } = storage;
-  const deployShare = Math.round((deploy.used / deploy.limit) * 100);
-  const repoShare = repo.bytes == null ? null : Math.round((repo.bytes / repo.limit) * 100);
-  const types = Object.entries(published.byType).sort((a, b) => b[1].bytes - a[1].bytes);
+function backupSummary(backup) {
+  const { running, configured, folderError, lastRun, pending } = backup;
+  if (running) return 'Backup in progress…';
+  if (!configured) return 'No backup destination set in Studio.';
+  if (folderError) return folderError;
+  if (!lastRun) return 'Destination saved. Run your first backup when you’re ready.';
+  if (!lastRun.ok) return `Backup failed on ${when(lastRun.at)}. ${lastRun.error || 'Check the backup log.'}`;
+  if (pending?.count) return `${plural(pending.count, 'file')} to copy (${formatBytes(pending.bytes)}). Last backup ${when(lastRun.at)}.`;
+  if (backup.type === 'command') return `Command finished on ${when(lastRun.at)}. Check the copies at your destination.`;
+  return `Last backup ${when(lastRun.at)}. No changes detected.`;
+}
+
+function BackupView({ backup, draft, setDraft, actions, xmp, save }) {
+  const folder = draft.type === 'folder';
+  const dirty = draft.type !== backup.type || (folder
+    ? draft.target.trim() !== backup.target || draft.includeData !== backup.includeData
+    : draft.command.trim() !== backup.command);
+  const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const update = (patch) => { setError(''); setDraft({ ...draft, ...patch }); };
+  async function submit(event) {
+    event.preventDefault();
+    setError('');
+    setSaving(true);
+    try {
+      await api.saveSettings('backup', draft);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setSaving(false);
+    }
+  }
   return html`
-    <${Group} title="Site deploy">
-      <${Row} title="Files in a deploy" value=${`${count(deploy.used)} of ${count(deploy.limit)} (${deployShare}%), counting ${deploy.filesPerPhoto} per photo and ${count(deploy.otherFiles)} other pages and assets`}>
-        <meter min="0" max=${deploy.limit} value=${deploy.used} low=${deploy.limit * 0.7} high=${deploy.limit * 0.85} optimum="0" aria-label="Deploy files used" />
-      <//>
-      <${Row} title="Room left" value=${`About ${count(deploy.photosLeft)} more photos before the deploy file limit`}>
-        <${Status} tone=${deployShare > 85 ? 'warn' : 'on'}>${deployShare > 85 ? 'Nearly full' : 'OK'}<//>
-      <//>
+    <h2>Backup</h2>
+    <p class="settings-intro">Keep a second copy of your original photos. Publishing your gallery only shares the web versions. Run a backup after importing photos or editing their details.</p>
+    <${Group} title="Where to save your backup">
+      <form class="backup-form" onSubmit=${submit}>
+        <fieldset disabled=${saving || backup.running}>
+          <${Segmented} value=${draft.type} options=${[['folder', 'Folder'], ['command', 'Command (advanced)']]} onChange=${(type) => update({ type })} />
+          ${folder ? html`
+            <label class="backup-field">Backup folder
+              <span class="setting-value">Create a private folder on an external drive or in a synced cloud folder. Paste its full path here.</span>
+              <input class="control" required value=${draft.target} placeholder="/Volumes/Photos/Lusil Backup" onInput=${(e) => update({ target: e.currentTarget.value })} />
+            </label>
+            <label class="backup-choice">
+              <input type="checkbox" checked=${draft.includeData} onChange=${(e) => update({ includeData: e.currentTarget.checked })} />
+              <span>Include gallery edits and tags<span class="setting-value">Also copies ratings and face labels, if present. Keep these files private.</span></span>
+            </label>
+            <span class="setting-value">Studio copies new and changed files. Removing a photo from your gallery leaves its backup in place.</span>`
+          : html`
+            <label class="backup-field">Backup command
+              <span class="setting-value">Use this only if you already run a backup tool. Studio runs your shell command exactly as entered. Include the data folder yourself if you want to copy edits.</span>
+              <input required class="control mono" value=${draft.command} placeholder='rclone copy "{originals}" remote:photos' onInput=${(e) => update({ command: e.currentTarget.value })} />
+            </label>
+            <span class="setting-value">Available paths: <code>{originals}</code>, <code>{data}</code> and <code>{root}</code>. Quote paths that may contain spaces.</span>`}
+          ${error && html`<span class="error-text" role="alert">${error}</span>`}
+          ${(dirty || !backup.configured || backup.folderError) && html`<button class="button primary" type="submit" disabled=${!(folder ? draft.target : draft.command).trim()}>Save destination</button>`}
+        </fieldset>
+      </form>
+      ${backup.configured && !dirty && html`
+        <${Row} title=${backup.running ? 'Backing up…' : 'Manual backup'} value=${backupSummary(backup)}>
+          ${!backup.folderError && html`<button type="button" class="button primary" disabled=${backup.running} onClick=${() => api.runBackup().catch((e) => setError(e.message))}>Back up now</button>`}
+        <//>
+        ${backup.log.length > 0 && html`<details class="settings-details"><summary>Backup log</summary><pre class="log">${backup.log.join('\n')}</pre></details>`}`}
     <//>
-    <${Group} title="Git repository">
-      <${Row} title="Repository size" value=${repo.bytes == null ? 'Not a git repository' : `${formatBytes(repo.bytes)} of the ${formatBytes(repo.limit)} the git host recommends (${repoShare}%)`}>
-        ${repo.bytes != null && html`<meter min="0" max=${repo.limit} value=${repo.bytes} low=${repo.limit * 0.6} high=${repo.limit * 0.8} optimum="0" aria-label="Repository size" />`}
+    <details class="setting-group settings-details">
+      <summary>Use photo details in other apps (XMP)</summary>
+      <p class="setting-value">Optional. Studio writes a separate .xmp file beside each original. These files can contain captions, ratings, names and locations. Folder backups include them even if you leave gallery edits unchecked.</p>
+      <${Row} title="Update XMP files when I edit photos">
+        <label class="switch"><input type="checkbox" aria-label="Update XMP files automatically" checked=${xmp.auto} onChange=${(e) => save('xmp', { auto: e.currentTarget.checked })} /><span /></label>
       <//>
-      <${Row} title="Published images" value=${`${count(published.files)} files, ${formatBytes(published.bytes)}, for ${count(storage.photos)} photos`} />
-      ${types.map(([type, t]) => html`<${Row} key=${type} title=${type.toUpperCase()} value=${`${count(t.files)} files, ${formatBytes(t.bytes)}`} />`)}
-    <//>
-    <${Group} title="Originals">
-      <${Row} title="On this computer" value=${`${count(originals.files)} files, ${formatBytes(originals.bytes)}. They aren't in git, so a backup is their only other copy.`}>
-        ${originals.backedUp
-          ? html`<${Status} tone="on">Backed up<//>`
-          : html`<a class="button small" ...${backupLink}>Set up backup</a>`}
+      <button type="button" class="button small" onClick=${async () => {
+        try {
+          const r = await api.writeXmp({ all: true });
+          actions.toast(`Wrote ${plural(r.written, 'sidecar')}`);
+        } catch (e) { actions.toast(e.message, 'error'); }
+      }}>Write XMP files for all photos</button>
+    </details>`;
+}
+
+function StorageView({ storage, onRefresh, backupLink, backup }) {
+  const { deploy, repo, published, originals } = storage;
+  const types = Object.entries(published.byType).sort((a, b) => b[1].bytes - a[1].bytes);
+  const nearLimit = deploy.used >= deploy.limit * 0.85;
+  return html`
+    <p class="settings-intro">See how much space your photos use and whether your gallery is approaching its hosting limits. These estimates use your project settings. Studio doesn’t check your hosting account.</p>
+    <${Group} title="On this computer">
+      <${Row} title="Originals folder" value=${`${formatBytes(originals.bytes)} across ${plural(originals.files, 'file')}. ${originals.files ? backupSummary(backup) : 'Import photos to start your library.'}`}>
+        ${(originals.files > 0 || backup.configured) && html`<a class="button small" ...${backupLink}>${backup.configured ? 'Review backup' : 'Set up backup'}</a>`}
       <//>
+      <${Row} title="Web images" value=${`${formatBytes(published.bytes)} across ${plural(published.files, 'file')} for ${plural(storage.photos, 'photo')}. Each photo can have several sizes and formats.`} />
+      ${types.length > 0 && html`<details class="settings-details"><summary>Show image formats</summary>
+        ${types.map(([type, t]) => html`<${Row} key=${type} title=${type.toUpperCase()} value=${`${plural(t.files, 'file')} · ${formatBytes(t.bytes)}`} />`)}
+      </details>`}
     <//>
-    <p class="muted">Measured ${new Date(storage.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}. <button type="button" class="button small" onClick=${onRefresh}>Measure again</button></p>
+    <${Group} title="Website capacity">
+      <${Row} title=${deploy.used >= deploy.limit ? 'Estimated file limit reached' : storage.photos ? `Room for about ${count(deploy.photosLeft)} more photos` : 'Estimated website files'}
+        value=${`${count(deploy.used)} of ${count(deploy.limit)} files. ${nearLimit ? 'Check your host’s file limit before publishing more photos.' : 'No action needed.'}`}>
+        <meter min="0" max=${deploy.limit} value=${deploy.used} low=${deploy.limit * 0.7} high=${deploy.limit * 0.85} optimum="0" aria-label="Estimated website files" />
+      <//>
+      <details class="settings-details"><summary>How Studio estimates capacity</summary>
+        <p class="setting-value">Studio counts website images and photo pages, plus about ${count(deploy.otherFiles)} other files such as tag pages and stylesheets. ${storage.photos ? `The estimate allows ${plural(deploy.filesPerPhoto, 'file')} per additional photo.` : 'Add a photo to estimate how many more will fit.'} Adjust the limits in lusil.config.mjs if your hosting plan differs.</p>
+      </details>
+      ${repo.bytes != null && html`<${Row} title="Git history" value=${`${formatBytes(repo.bytes)} of a ${formatBytes(repo.limit)} project guideline. ${repo.bytes >= repo.limit * 0.8 ? 'Review large files before your next push.' : 'This includes previous versions of tracked files.'}`}>
+        <meter min="0" max=${repo.limit} value=${repo.bytes} low=${repo.limit * 0.6} high=${repo.limit * 0.8} optimum="0" aria-label="Git history size" />
+      <//>`}
+    <//>
+    <div class="storage-refresh setting-value">Measured at ${new Date(storage.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}<button type="button" class="button small" onClick=${onRefresh}>Refresh</button></div>
   `;
 }
 
@@ -500,17 +578,17 @@ export function SettingsView({ section: routeSection, services, ai, photos, conf
   const unanalysed = photos.filter((p) => !p.analysed).length;
   const [storage, setStorage] = useState(null);
   const measureStorage = () => api.storage().then(setStorage).catch((e) => actions.toast(e.message, 'error'));
-  useEffect(() => { measureStorage(); }, [photos.length, backup.configured]);
+  useEffect(() => { measureStorage(); }, [photos.length, section === 'storage']);
   const storageWarn = storage && (
-    storage.deploy.used / storage.deploy.limit > 0.85 ||
-    (storage.repo.bytes || 0) / storage.repo.limit > 0.8 ||
-    !storage.originals.backedUp
+    storage.deploy.used / storage.deploy.limit >= 0.85 ||
+    (storage.repo.bytes || 0) / storage.repo.limit >= 0.8
   );
 
   const badge = {
     importing: watch.folders.length || phone.running ? ['on', 'On'] : null,
     privacy: privacy.zones.length ? ['on', `${privacy.zones.length}`] : null,
-    backup: backup.configured ? (backup.pending?.count ? ['warn', `${backup.pending.count}`] : ['on', 'On']) : ['warn', 'Off'],
+    backup: backup.running ? ['on', 'Busy'] : backup.folderError || backup.lastRun?.ok === false ? ['warn', 'Check']
+      : backup.pending?.count ? ['warn', count(backup.pending.count)] : null,
     recognition: !lockFaces && !lockSimilar && (ai.indexBroken || stats.scanned < stats.total) ? ['warn', '!'] : null,
     search: clip.state === 'ready' ? ['on', 'On'] : null,
     downloads: missing.length ? ['warn', `${missing.length}`] : null,
@@ -581,33 +659,7 @@ export function SettingsView({ section: routeSection, services, ai, photos, conf
           <//>`}
 
         ${section === 'backup' && html`
-          <h2>Backup</h2>
-          <${Group} title="Originals and data">
-            <${Row} title="Status" value=${backup.running ? 'Backing up…' : backup.lastRun ? `Last run ${when(backup.lastRun.at)}${backup.lastRun.ok ? '' : ' · failed'}` : 'Never run'}>
-              ${backup.pending && html`<${Status} tone=${backup.pending.count ? 'warn' : 'on'}>${backup.pending.count ? `${backup.pending.count} new · ${formatBytes(backup.pending.bytes)}` : 'Up to date'}<//>`}
-              <button type="button" class="button small primary" disabled=${!backup.configured || backup.running} onClick=${() => api.runBackup()}>Back up now</button>
-            <//>
-            <${Row} title="Destination">
-              <${Segmented} value=${backupDraft.type} options=${[['folder', 'Folder'], ['command', 'Command']]} onChange=${(type) => setBackupDraft({ ...backupDraft, type })} />
-            <//>
-            <div class="setting-form">
-              ${backupDraft.type === 'folder'
-                ? html`<input class="control grow" value=${backupDraft.target} placeholder="Folder path" onInput=${(e) => setBackupDraft({ ...backupDraft, target: e.currentTarget.value })} aria-label="Backup folder" />`
-                : html`<input class="control grow mono" value=${backupDraft.command} placeholder='rclone copy "{originals}" remote:photos' onInput=${(e) => setBackupDraft({ ...backupDraft, command: e.currentTarget.value })} aria-label="Backup command" />`}
-              <label class="check"><input type="checkbox" checked=${backupDraft.includeData} onChange=${(e) => setBackupDraft({ ...backupDraft, includeData: e.currentTarget.checked })} /> Data files</label>
-              <button type="button" class="button small" onClick=${() => save('backup', backupDraft).then(() => actions.toast('Backup saved'))}>Save</button>
-            </div>
-            ${backup.targetExists === false && html`<p class="error-text">Folder not found</p>`}
-            ${backup.log.length > 0 && html`<pre class="log">${backup.log.join('\n')}</pre>`}
-          <//>
-          <${Group} title="XMP sidecars">
-            <${Row} title="Keep up to date">
-              <label class="switch"><input type="checkbox" checked=${xmp.auto} onChange=${(e) => save('xmp', { auto: e.currentTarget.checked })} /><span /></label>
-            <//>
-            <${Row} title="All photos">
-              <button type="button" class="button small" onClick=${async () => { const r = await api.writeXmp({ all: true }); actions.toast(`Wrote ${plural(r.written, 'sidecar')}`); }}>Write now</button>
-            <//>
-          <//>`}
+          <${BackupView} backup=${backup} draft=${backupDraft} setDraft=${setBackupDraft} actions=${actions} xmp=${xmp} save=${save} />`}
 
         ${section === 'recognition' && html`
           <h2>Faces & similarity</h2>
@@ -668,7 +720,7 @@ export function SettingsView({ section: routeSection, services, ai, photos, conf
         ${section === 'storage' && html`
           <h2>Storage</h2>
           ${!storage ? html`<p class="muted">Measuring…</p>` : html`
-            <${StorageView} storage=${storage} onRefresh=${measureStorage} backupLink=${actions.settingsLink('backup')} />`}`}
+            <${StorageView} backup=${backup} storage=${storage} onRefresh=${measureStorage} backupLink=${actions.settingsLink('backup')} />`}`}
         ${section === 'downloads' && html`
           <h2>Downloads</h2>
           <${Group}>

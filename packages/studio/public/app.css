@@ -861,3 +861,25 @@ a.nav:focus-visible, a.person-card:focus-visible { outline: 2px solid var(--acce
   .modal-foot { padding-bottom: max(14px, env(safe-area-inset-bottom)); }
   .modal-foot .button { min-height: 40px; }
 }
+
+/* Backup and storage */
+.settings-intro { max-width: 68ch; margin: 0 0 20px; font-size: 13px; line-height: 1.55; color: var(--muted); }
+.backup-form fieldset { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; min-width: 0; border: 0; padding: 16px; margin: 0; }
+.backup-form .segmented, .backup-form .button { justify-self: start; }
+.backup-field { display: grid; gap: 5px; font-weight: 550; }
+.backup-field .setting-value, .backup-field input { font-weight: 400; }
+.backup-field .control { width: 100%; min-width: 0; height: 36px; margin-top: 3px; }
+.backup-choice { display: flex; gap: 8px; align-items: flex-start; cursor: pointer; }
+.backup-choice input { margin: 4px 0 0; }
+.backup-choice .setting-value { display: block; margin-top: 3px; }
+.settings-details { padding: 12px 14px; font-size: 13px; }
+.settings-details summary { cursor: pointer; color: var(--accent); font-weight: 500; }
+.settings-details[open] summary { margin-bottom: 10px; }
+.settings-details .setting-row { padding-inline: 0; }
+.settings-details.setting-group { border: 1px solid var(--line); background: var(--panel); border-radius: 10px; }
+.storage-refresh { display: flex; align-items: center; gap: 12px; }
+@media (max-width: 480px) {
+  .backup-form fieldset { padding: 12px; }
+  .backup-form .button { width: 100%; min-height: 40px; }
+  .backup-form .segmented button { padding: 8px; }
+}

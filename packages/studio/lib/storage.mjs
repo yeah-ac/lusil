@@ -55,7 +55,7 @@ function folderSize(dir) {
  * the deploy's file limit (with the number of photos that still fit), and the
  * originals, which only live on this computer unless a backup is set up.
  */
-export async function storageReport({ config, store, backupConfigured }) {
+export async function storageReport({ config, store }) {
   const limits = { ...STORAGE_LIMITS, ...(config.limits || {}) };
   const adapter = config.adapter;
   const photos = store.photos.filter((entry) => !entry.hidden && store.studio.flags[entry.smallFile] !== 'reject');
@@ -93,7 +93,7 @@ export async function storageReport({ config, store, backupConfigured }) {
       otherFiles,
       photosLeft: Math.max(0, Math.floor((limits.deployFiles - used) / filesPerPhoto)),
     },
-    originals: { ...folderSize(config.originalsDir), backedUp: Boolean(backupConfigured) },
+    originals: folderSize(config.originalsDir),
     at: new Date().toISOString(),
   };
 }

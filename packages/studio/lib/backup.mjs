@@ -1,8 +1,8 @@
 import { spawn } from 'node:child_process';
 import { EventEmitter } from 'node:events';
-import { copyFileSync, existsSync, mkdirSync, readdirSync, statSync, utimesSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, realpathSync, readdirSync, statSync, utimesSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve, sep, isAbsolute } from 'node:path';
 
 const expand = (p) => resolve(String(p || '').replace(/^~(?=$|\/)/, homedir()));
 
@@ -36,6 +36,35 @@ export class Backup extends EventEmitter {
     return this.settings.get('backup');
   }
 
+  folder(target) {
+    if (!target) throw new Error('Choose a backup folder first.');
+    const path = expand(target);
+    if (!existsSync(path) || !statSync(path).isDirectory()) {
+      throw new Error('Folder unavailable. Connect the drive or create the folder and check its path.');
+    }
+    const rel = relative(realpathSync(this.config.root), realpathSync(path));
+    if (!isAbsolute(rel) && rel !== '..' && !rel.startsWith('..' + sep)) {
+      throw new Error('Choose a folder outside this gallery so backup files stay out of the website.');
+    }
+    return path;
+  }
+
+  configure(value) {
+    if (this.running) throw new Error('Wait for the current backup to finish.');
+    const type = value.type;
+    const target = String(value.target || '').trim();
+    const command = String(value.command || '').trim();
+    const includeData = Boolean(value.includeData);
+    if (type === 'folder') this.folder(target);
+    else if (type !== 'command' || !command) throw new Error('Enter a backup command.');
+    const old = this.options;
+    const changed = old.type !== type || (type === 'folder'
+      ? old.target !== target || old.includeData !== includeData
+      : old.command !== command);
+    this.settings.replace('backup', { type, target, command, includeData, lastRun: changed ? null : old.lastRun });
+    if (changed) this.log = [];
+  }
+
   dataFiles() {
     const { overrides, taxonomy, studio, faceLabels } = this.config.data;
     return [overrides, taxonomy, studio, faceLabels].filter((p) => existsSync(p));
@@ -45,7 +74,7 @@ export class Backup extends EventEmitter {
   pending() {
     const opts = this.options;
     if (opts.type !== 'folder' || !opts.target) return null;
-    const target = expand(opts.target);
+    const target = this.folder(opts.target);
     let count = 0;
     let bytes = 0;
     for (const [source, dest] of this.pairs(target)) {
@@ -67,16 +96,17 @@ export class Backup extends EventEmitter {
   status() {
     const opts = this.options;
     let pending = null;
+    let folderError = null;
     try {
       pending = this.pending();
-    } catch {}
+    } catch (error) { folderError = error.message; }
     return {
       type: opts.type,
       configured: opts.type === 'folder' ? Boolean(opts.target) : Boolean(opts.command),
       target: opts.target,
       command: opts.command,
       includeData: opts.includeData,
-      targetExists: opts.type === 'folder' && opts.target ? existsSync(expand(opts.target)) : null,
+      folderError,
       lastRun: opts.lastRun,
       running: this.running,
       pending,
@@ -110,9 +140,7 @@ export class Backup extends EventEmitter {
   }
 
   async runFolder(targetPath) {
-    if (!targetPath) throw new Error('Choose a backup folder first.');
-    const target = expand(targetPath);
-    if (!existsSync(target)) throw new Error(`${target} doesn’t exist (is the drive connected?).`);
+    const target = this.folder(targetPath);
     let copied = 0;
     let skipped = 0;
     for (const [source, dest] of this.pairs(target)) {

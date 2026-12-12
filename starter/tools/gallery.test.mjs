@@ -110,3 +110,36 @@ if (existsSync(exporter)) test('starter refresh preserves unrelated files and re
   assert.throws(() => run('--force'), /Local changes/);
   assert.equal(readFileSync(config, 'utf8'), 'customised');
 });
+
+test('backup setup, copying and switching destinations are distinct states', async (t) => {
+  const { Backup } = await import('../../packages/studio/lib/backup.mjs');
+  const { LocalSettings } = await import('../../packages/studio/lib/settings.mjs');
+  const dir = temporary(t);
+  const root = join(dir, 'gallery');
+  const originalsDir = join(root, 'originals');
+  const target = join(dir, 'drive');
+  const other = join(dir, 'other');
+  for (const path of [originalsDir, target, other]) mkdirSync(path, { recursive: true });
+  const overrides = join(root, 'edits.json');
+  writeFileSync(overrides, '{}');
+  writeFileSync(join(originalsDir, 'test.jpg'), 'sample');
+  const backup = new Backup({ config: { root, originalsDir, data: { overrides } }, settings: new LocalSettings(root) });
+  const opts = { type: 'folder', target, includeData: true };
+  assert.equal(backup.status().configured, false);
+  assert.throws(() => backup.configure({ ...opts, target: originalsDir }), /outside/);
+  assert.throws(() => backup.configure({ ...opts, target: join(dir, 'missing') }), /unavailable/);
+  backup.configure(opts);
+  assert.equal(backup.status().lastRun, null);
+  assert.equal(backup.status().pending.count, 2);
+  await backup.run();
+  assert.equal(backup.status().lastRun.ok, true);
+  assert.equal(backup.status().pending.count, 0);
+  assert.equal(readFileSync(join(target, 'originals/test.jpg'), 'utf8'), 'sample');
+  assert.equal(readFileSync(join(target, 'data/edits.json'), 'utf8'), '{}');
+  rmSync(target, { recursive: true });
+  assert.match(backup.status().folderError, /unavailable/);
+  backup.configure({ ...opts, target: other, includeData: false });
+  assert.equal(backup.status().lastRun, null);
+  assert.equal(backup.status().pending.count, 1);
+  assert.deepEqual(backup.status().log, []);
+});
