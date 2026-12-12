@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Get started with Lusil</title><link rel="canonical" href="https://lusil.yeah.ac/docs/">
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"></head>
+<body><header><a class="word" href="/">lusil</a><nav><a href="https://demo.lusil.yeah.ac/">Demo ↗</a><a href="https://github.com/yeah-ac/lusil">GitHub ↗</a></nav></header>
+<main class="guide"><p class="label">Documentation / Getting started</p><h1>Your first gallery</h1>
+<p>Install Node.js 24 and Git. Start with a copy of the <a href="https://github.com/yeah-ac/lusil-starter">Lusil starter</a> in an empty folder. Keep your repository private if it contains personal metadata.</p>
+<pre><code>git clone https://github.com/yeah-ac/lusil-starter.git my-photos
+cd my-photos
+git remote remove origin
+npm ci
+npm run demo</code></pre>
+<p>The demo uses six credited Unsplash photos in a temporary gallery. Press Ctrl+C to stop it.</p>
+<h2>Set up your site</h2><pre><code>npm run setup
+npm run dev</code></pre>
+<p>Pick a title, date format and public address. Locations are off by default. Change these settings later in <code>site.config.mjs</code>.</p>
+<h2>Curate in Studio</h2><p>Open <a href="http://127.0.0.1:4322/">Studio</a> and drag in a JPEG. Open the <a href="http://localhost:4321/">gallery preview</a> in another tab. Title an album to give it a page, or mark a frame as a pick to feature it on the home page.</p>
+<p>Back up your originals. Keep Studio on your local network and review captions, location settings and names before sharing anything.</p>
+<h2>Publish</h2><pre><code>npm run build
+npm run preview</code></pre>
+<p>Upload only the contents of <code>dist/</code> to a static host. For automatic builds, connect your own Git remote and set the build command to <code>npm run build</code> and the output folder to <code>dist</code>.</p>
+<p><a href="https://github.com/yeah-ac/lusil-starter#other-hosts">Hosting and object storage ↗</a> · <a href="https://github.com/yeah-ac/lusil-starter/tree/main/admin">Studio guide ↗</a></p></main>
+<footer><a href="/">← Lusil</a><a href="https://yeah.ac">yeah.ac</a></footer></body></html>

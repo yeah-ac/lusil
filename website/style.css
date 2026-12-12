@@ -1,0 +1,30 @@
+@font-face{font-family:Caslon;src:url(/fonts/libre-caslon-text/libre-caslon-text-normal-400.woff2);font-display:swap}
+@font-face{font-family:Caslon;src:url(/fonts/libre-caslon-text/libre-caslon-text-italic-400.woff2);font-style:italic;font-display:swap}
+@font-face{font-family:Franklin;src:url(/fonts/libre-franklin/libre-franklin-normal-300-700.woff2);font-display:swap}
+*{box-sizing:border-box}
+body{margin:auto;padding:0 6vw;max-width:1550px;background:#f8f6ef;color:#192d27;font:400 16px/1.65 Franklin,sans-serif}
+header,footer,nav,.actions,figcaption{display:flex;align-items:center;justify-content:space-between;gap:2rem}
+header,footer{padding:1.6rem 0;font-size:.92rem}
+header{border-bottom:1px solid #c6cbc0}
+footer{border-top:1px solid #c6cbc0}
+a{color:inherit;text-underline-offset:.25em}
+header a,footer a{text-decoration:none}
+a:hover{text-decoration:underline}
+.word{font:2.7rem Caslon,serif;letter-spacing:-.08em}
+.hero,.steps{display:grid;align-items:center;gap:6vw;padding:5vw 0}
+.hero{grid-template-columns:1.05fr 1fr}
+h1,h2{font:normal clamp(3.2rem,6.35vw,6.5rem)/1.07 Caslon,serif;letter-spacing:-.055em;margin:.4em 0}
+em{display:block;color:#426854}
+.intro{font-size:clamp(1rem,1.35vw,1.28rem);max-width:39ch}
+.actions{justify-content:flex-start;flex-wrap:wrap;margin-top:2rem;font-size:.95rem}
+.button{background:#192d27;color:white;padding:.85rem 1.3rem;border-radius:4px;text-decoration:none}
+.button span{margin-left:1rem}
+figure{margin:0}img{width:100%;height:auto;display:block;background:#d6dfd3}
+figcaption,.label{font-size:.75rem;letter-spacing:.08em;color:#465c50}
+figcaption{margin-top:.7rem;gap:.5rem}.label{text-transform:uppercase;letter-spacing:.15em}
+.steps{grid-template-columns:repeat(3,1fr);align-items:start;border-top:1px solid #c6cbc0}
+h2{font-size:1.8rem;letter-spacing:-.035em;margin-top:1em}
+.guide{max-width:700px;margin:5rem auto}.guide h1{font-size:3.6rem}
+.guide h2{margin-top:2.2rem}
+pre{padding:1.2rem;background:#192d27;color:#fff;overflow:auto;border-radius:4px;line-height:1.7}
+@media(max-width:800px){.hero,.steps{grid-template-columns:1fr;padding:3rem 0;gap:2rem}h1{font-size:clamp(2.6rem,11vw,5rem)}footer,nav,.actions{gap:1rem}footer{font-size:.8rem}.guide h1{font-size:2.7rem}}

@@ -1,0 +1,26 @@
+name: Lusil
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: |
+            starter/package-lock.json
+            starter/admin/package-lock.json
+      - run: npm run bootstrap
+      - run: npm run verify
+      - run: node tools/sample-photos.mjs
+        working-directory: starter
+      - run: node tools/studio-check.mjs
+        working-directory: starter
