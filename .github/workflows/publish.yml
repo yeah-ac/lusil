@@ -87,4 +87,26 @@ jobs:
             trap 'rm -f "$NPM_CONFIG_USERCONFIG"' EXIT
             echo '//registry.npmjs.org/:_authToken=${BOOTSTRAP_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
           fi
-          npm stage publish ./studio.tgz --access public --ignore-scripts
+          if [[ "$FIRST_RELEASE" != true ]]; then
+            echo "Trusted publisher: $GITHUB_WORKFLOW_REF (environment: npm)"
+            if [[ -z "${ACTIONS_ID_TOKEN_REQUEST_URL:-}" || -z "${ACTIONS_ID_TOKEN_REQUEST_TOKEN:-}" ]]; then
+              echo "::error::GitHub did not grant OIDC access. Check id-token: write on the stage job."
+              exit 1
+            fi
+          fi
+          # npm reports failed OIDC exchanges as ENEEDAUTH. Keep verbose logs
+          # private and report only the exchange status, never the request URLs.
+          logs=$(mktemp -d)
+          trap 'rm -rf "$logs"; rm -f "$RUNNER_TEMP/bootstrap.npmrc"' EXIT
+          if npm stage publish ./studio.tgz --access public --ignore-scripts --logs-dir="$logs"; then
+            exit 0
+          fi
+          if grep -qs 'oidc Failed token exchange request' "$logs"/*; then
+            echo "::error::npm token exchange failed. Check @lusil/studio publisher: yeah-ac / lusil / publish.yml / npm, including expiry."
+            grep -hoE 'POST [0-9]{3} https://registry.npmjs.org/-/npm/v1/oidc/token/exchange/' "$logs"/* | cut -d' ' -f1-2 || true
+          elif grep -qs 'oidc Failed to fetch id_token' "$logs"/*; then
+            echo "::error::GitHub did not return a usable identity token."
+          elif grep -qs 'oidc Successfully retrieved and set token' "$logs"/*; then
+            echo "::error::OIDC succeeded but staging failed. Check the npm error above."
+          fi
+          exit 1
