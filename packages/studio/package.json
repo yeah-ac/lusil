@@ -1,6 +1,6 @@
 {
   "name": "@lusil/studio",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Local app for adding photos to a static photo site and curating their metadata: tags, people, places, picks and publishing.",
   "type": "module",
   "keywords": [

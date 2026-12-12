@@ -1,3 +1,4 @@
+import { verifyStudio } from './verify-studio.mjs';
 import { template } from './template.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -21,6 +22,8 @@ try {
   const output = join(work, 'my pictures');
   execFileSync(process.execPath, [cli, output]);
   assert.throws(() => execFileSync(process.execPath, [cli, output], { stdio: 'pipe' }), /empty directory/);
+  await verifyStudio(join(work, 'lusil-studio/package/astro.mjs'), output);
+  assert.doesNotMatch(readFileSync('starter/dist-demo/index.html', 'utf8'), /Open Studio|open-studio/);
   const names = Object.entries(template());
   for (const [rel, data] of names) assert.deepEqual(readFileSync(join(output, rel)), data, rel);
   const pkg = JSON.parse(readFileSync(join(output, 'package.json')));

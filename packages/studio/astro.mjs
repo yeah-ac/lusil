@@ -15,7 +15,7 @@
  * LUSIL_STUDIO=off environment variable does the same).
  */
 import { spawn } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -24,13 +24,35 @@ const ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="
 
 const CONFIG_FILES = ['lusil.config.mjs', 'lusil.config.js', 'lusil.config.json'];
 
-function portInUse(port) {
-  return new Promise((resolvePort) => {
-    const probe = createServer()
-      .once('error', () => resolvePort(true))
-      .once('listening', () => probe.close(() => resolvePort(false)))
-      .listen(port, '127.0.0.1');
+const host = '127.0.0.1';
+
+function availablePort(port) {
+  return new Promise((resolve, reject) => {
+    const probe = createServer();
+    probe.once('error', (error) => error.code === 'EADDRINUSE' ? resolve(null) : reject(error));
+    probe.listen(port, host, () => {
+      const chosen = probe.address().port;
+      probe.close(() => resolve(chosen));
+    });
   });
+}
+
+async function studioPort(root, preferred) {
+  if (!Number.isInteger(preferred) || preferred < 1 || preferred > 65535) {
+    throw new Error('ADMIN_PORT must be a port number between 1 and 65535.');
+  }
+  if (await availablePort(preferred)) return preferred;
+  // A standalone Studio for this gallery may already be running.
+  try {
+    const response = await fetch(`http://${host}:${preferred}/api/state`, {
+      redirect: 'error', signal: AbortSignal.timeout(1500),
+    });
+    const state = await response.json();
+    if (response.ok && state.services && realpathSync(state.root) === realpathSync(root)) return preferred;
+  } catch {
+    // An unrelated server owns this port. Keep the two projects separate.
+  }
+  return availablePort(0);
 }
 
 /** The site's themes and the chosen one, read fresh so Studio edits show up. */
@@ -59,7 +81,8 @@ async function siteInfo(root) {
   return { themes, chosen: chosen || themes[0]?.id || null };
 }
 
-export default function lusilStudio({ port = 4322, start = process.env.LUSIL_STUDIO !== 'off' } = {}) {
+export default function lusilStudio({ port = Number(process.env.ADMIN_PORT || 4322), start = process.env.LUSIL_STUDIO !== 'off' } = {}) {
+  const preferred = port;
   let root = null;
   let child = null;
 
@@ -71,9 +94,14 @@ export default function lusilStudio({ port = 4322, start = process.env.LUSIL_STU
   return {
     name: 'lusil-studio',
     hooks: {
-      'astro:config:setup': ({ command, config, addDevToolbarApp }) => {
+      'astro:config:setup': async ({ command, config, addDevToolbarApp, injectScript }) => {
         if (command !== 'dev') return;
         root = fileURLToPath(config.root);
+        if (start) {
+          port = await studioPort(root, preferred);
+          const script = readFileSync(new URL('./lib/gallery-link.js', import.meta.url), 'utf8');
+          injectScript('head-inline', script.replace('__STUDIO_URL__', `http://${host}:${port}/`));
+        }
         addDevToolbarApp({
           id: 'lusil-studio',
           name: 'Lusil Studio',
@@ -86,7 +114,7 @@ export default function lusilStudio({ port = 4322, start = process.env.LUSIL_STU
         if (!root) return;
         const url = `http://127.0.0.1:${port}`;
 
-        if (start && !child && !(await portInUse(port))) {
+        if (start && !child && (await availablePort(port))) {
           // start.mjs installs Studio's packages first if they're missing (first run in a checkout).
           child = spawn(process.execPath, [fileURLToPath(new URL('./start.mjs', import.meta.url)), '--port', String(port), '--root', root], {
             cwd: root,
@@ -119,7 +147,7 @@ export default function lusilStudio({ port = 4322, start = process.env.LUSIL_STU
         }
 
         const send = async () => {
-          const running = Boolean(child) || (await portInUse(port));
+          const running = Boolean(child) || !(await availablePort(port));
           toolbar.send('lusil-studio:info', { url, running, ...(await siteInfo(root)) });
         };
         toolbar.onAppInitialized('lusil-studio', send);

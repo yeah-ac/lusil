@@ -75,7 +75,7 @@ About a quarter of photos tagged with people have no detectable face (backs of h
 
 ## Running with an Astro site
 
-`@lusil/studio/astro` is an Astro integration. Add it to `astro.config.mjs` and `astro dev` starts Studio next to the site (on port 4322, unless a Studio is already running there). It also adds a **Lusil Studio** app to Astro's dev toolbar:
+`@lusil/studio/astro` is an Astro integration. Add it to `astro.config.mjs` and `astro dev` adds **Open Studio** to the gallery header. It opens the editor in a new tab. Studio uses port 4322 by default, reuses an editor for the same project and picks a free port if another project is running there. It also adds a **Lusil Studio** app to Astro's dev toolbar:
 - Open the photo, tag or map you're looking at in Studio.
 - See the chosen site theme, and preview the others on the page you're on.
 
@@ -189,4 +189,4 @@ For HEIC and HEIF imports, Studio tries sharp, macOS sips, then ImageMagick with
 
 ## Package entry points
 
-The npm package `@lusil/studio` exposes the `lusil-studio` and `lusil-studio-build` commands, plus `@lusil/studio/astro`, `@lusil/studio/config` and `@lusil/studio/pipeline`. The starter includes the source so a site build only needs the image dependencies.
+The npm package `@lusil/studio` exposes the `lusil-studio` and `lusil-studio-build` commands, plus `@lusil/studio/astro`, `@lusil/studio/config` and `@lusil/studio/pipeline`. The starter imports the integration from this package.
