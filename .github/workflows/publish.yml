@@ -1,0 +1,90 @@
+name: Stage Lusil Studio on npm
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Exact Studio version in packages/studio/package.json
+        required: true
+        type: string
+      bootstrap:
+        description: First release only (use the temporary npm environment secret)
+        type: boolean
+        default: false
+
+permissions: {}
+concurrency:
+  group: npm-lusil-studio
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    if: github.repository == 'yeah-ac/lusil' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+      checksum: ${{ steps.archive.outputs.checksum }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Confirm release target
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          node -e "const p = require('./packages/studio/package.json'); if (p.name !== '@lusil/studio' || p.version !== process.env.VERSION) throw Error('Wrong Studio name or version')"
+      - run: npm run bootstrap
+      - run: npm run verify
+      - run: node tools/sample-photos.mjs && node tools/studio-check.mjs
+        working-directory: starter
+      - id: archive
+        working-directory: dist/packages
+        run: |
+          mv lusil-studio-*.tgz studio.tgz
+          npm publish ./studio.tgz --dry-run --ignore-scripts --access public
+          echo "checksum=$(sha256sum studio.tgz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: studio-${{ github.run_attempt }}
+          path: dist/packages/studio.tgz
+          if-no-files-found: error
+          retention-days: 3
+
+  stage:
+    needs: verify
+    environment: npm
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm install --global npm@11.21.3 --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          artifact-ids: ${{ needs.verify.outputs.artifact }}
+          merge-multiple: true
+      - name: Stage verified archive for npm approval
+        env:
+          CHECKSUM: ${{ needs.verify.outputs.checksum }}
+          FIRST_RELEASE: ${{ inputs.bootstrap }}
+          BOOTSTRAP_TOKEN: ${{ inputs.bootstrap && secrets.NPM_BOOTSTRAP_TOKEN || '' }}
+        run: |
+          echo "$CHECKSUM  studio.tgz" | sha256sum --check
+          if [[ "$FIRST_RELEASE" == true ]]; then
+            : "${BOOTSTRAP_TOKEN:?Missing temporary npm environment secret}"
+            export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/bootstrap.npmrc"
+            trap 'rm -f "$NPM_CONFIG_USERCONFIG"' EXIT
+            echo '//registry.npmjs.org/:_authToken=${BOOTSTRAP_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
+          fi
+          npm stage publish ./studio.tgz --access public --ignore-scripts
