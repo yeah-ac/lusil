@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { mkdirSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
+import { chmodSync, mkdirSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import files from './template.json' with { type: 'json' };
@@ -23,6 +23,7 @@ for (const [path, content] of Object.entries(files)) {
   const to = join(target, path);
   mkdirSync(dirname(to), { recursive: true });
   writeFileSync(to, Buffer.from(content, 'base64'), { flag: 'wx' });
+  if (process.platform !== 'win32' && /^admin\/(build|server|start)\.mjs$/.test(path)) chmodSync(to, 0o755);
 }
 console.log('Your Lusil gallery is ready in ' + target);
 console.log('Open the folder, then run npm ci, npm run setup and npm run dev.');

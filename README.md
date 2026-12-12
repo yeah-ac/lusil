@@ -4,6 +4,12 @@
 
 [Project](https://lusil.yeah.ac/) · [Documentation](https://lusil.yeah.ac/docs/) · [Demo](https://demo.lusil.yeah.ac/) · [Starter](https://github.com/yeah-ac/lusil-starter)
 
+## Start a gallery
+
+Use the [starter template](https://github.com/yeah-ac/lusil-starter) to create a private repository. Clone it, then run `npm ci`, `npm run setup` and `npm run dev`. Import a JPEG in [Lusil Studio](http://127.0.0.1:4322/). Preview your gallery at [localhost:4321](http://localhost:4321/). Run `npm run build` and deploy only `dist/`.
+
+After the first npm release, `npm create lusil@latest` will prompt for a folder. Use `npm create lusil@latest my-photos` to specify one directly.
+
 ## Development
 
 Use Node.js 24, npm and Git. Run these commands from the project root.

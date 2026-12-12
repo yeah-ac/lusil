@@ -1,8 +1,10 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Get started with Lusil</title><link rel="canonical" href="https://lusil.yeah.ac/docs/">
-<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"></head>
+<meta name="description" content="Install Lusil, import your first photograph in Studio and deploy your own static gallery."><title>Get started with Lusil</title><link rel="canonical" href="https://lusil.yeah.ac/docs/">
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><meta property="og:title" content="Get started with Lusil"><meta property="og:type" content="website">
+<meta property="og:url" content="https://lusil.yeah.ac/docs/"><meta property="og:description" content="Curate photographs locally in Lusil Studio and publish a static site on your own domain.">
+</head>
 <body><header><a class="word" href="/">lusil</a><nav><a href="https://demo.lusil.yeah.ac/">Demo ↗</a><a href="https://github.com/yeah-ac/lusil">GitHub ↗</a></nav></header>
 <main class="guide"><p class="label">Documentation / Getting started</p><h1>Your first gallery</h1>
 <p>Install Node.js 24 and Git. Start with a copy of the <a href="https://github.com/yeah-ac/lusil-starter">Lusil starter</a> in an empty folder. Keep your repository private if it contains personal metadata.</p>
@@ -16,9 +18,11 @@ npm run demo</code></pre>
 npm run dev</code></pre>
 <p>Pick a title, date format and public address. Locations are off by default. Change these settings later in <code>site.config.mjs</code>.</p>
 <h2>Curate in Studio</h2><p>Open <a href="http://127.0.0.1:4322/">Studio</a> and drag in a JPEG. Open the <a href="http://localhost:4321/">gallery preview</a> in another tab. Title an album to give it a page, or mark a frame as a pick to feature it on the home page.</p>
-<p>Back up your originals. Keep Studio on your local network and review captions, location settings and names before sharing anything.</p>
+<p>Back up your originals. Keep Studio on this computer. It has no login. Use a private Git repository because shared metadata can include names and edits for hidden photographs, and review captions, location settings and names before sharing anything.</p>
+<p>Choose a theme in Studio and check the preview on a narrow screen. Face annotations stay local by default, but names added to photo metadata can be public.</p>
 <h2>Publish</h2><pre><code>npm run build
 npm run preview</code></pre>
 <p>Upload only the contents of <code>dist/</code> to a static host. For automatic builds, connect your own Git remote and set the build command to <code>npm run build</code> and the output folder to <code>dist</code>.</p>
-<p><a href="https://github.com/yeah-ac/lusil-starter#other-hosts">Hosting and object storage ↗</a> · <a href="https://github.com/yeah-ac/lusil-starter/tree/main/admin">Studio guide ↗</a></p></main>
+<p><a href="https://github.com/yeah-ac/lusil-starter#other-hosts">Hosting and object storage ↗</a> · <a href="https://github.com/yeah-ac/lusil-starter/tree/main/admin">Studio guide ↗</a></p><h2>Updating your site</h2>
+<p>Back up your originals and local settings, then commit your work on a branch. Compare the version you started with against the latest starter. Apply the relevant changes, keeping your configuration, photos and data. Run <code>npm ci</code>, <code>npm ci --prefix admin</code>, <code>npm test</code> and <code>npm run build</code>. Preview the result before deploying. Running the creator again does not update a site.</p></main>
 <footer><a href="/">← Lusil</a><a href="https://yeah.ac">yeah.ac</a></footer></body></html>
