@@ -131,6 +131,23 @@ function App() {
   const [connected, setConnected] = useState(true);
   // The URL is the source of truth for where you are; it seeds the state once and history pops re-apply it.
   const [initial] = useState(readRoute);
+  const [drawer, setDrawer] = useState(null);
+  const drawerTrigger = useRef(null);
+  const openDrawer = (id, event) => {
+    drawerTrigger.current = event.currentTarget;
+    setDrawer(id);
+  };
+  useEffect(() => {
+    if (!drawer) return;
+    const compact = matchMedia('(max-width: 1000px)');
+    const close = () => setDrawer(null);
+    compact.addEventListener('change', close);
+    document.getElementById(drawer)?.querySelector('button')?.focus();
+    return () => {
+      compact.removeEventListener('change', close);
+      drawerTrigger.current?.focus();
+    };
+  }, [drawer]);
   const [view, setView] = useState(initial.view);
   const [filter, setFilter] = useState(initial.filter);
   const [album, setAlbum] = useState(initial.album);
@@ -146,6 +163,7 @@ function App() {
   const [focusKey, setFocusKey] = useState(initial.photo);
   const [toasts, setToasts] = useState([]);
   const [modal, setModal] = useState(null);
+  useEffect(() => setDrawer(null), [view, modal]);
   const [lightbox, setLightbox] = useState(initial.large ? initial.photo : null);
   const [uploads, setUploads] = useState([]);
   const [importHidden, setImportHidden] = useState(false);
@@ -327,7 +345,7 @@ function App() {
       queue: (queue) => setData((prev) => (prev ? { ...prev, queue } : prev)),
       ai: (ai) => setData((prev) => (prev ? { ...prev, ai } : prev)),
       services: (services) => setData((prev) => (prev ? { ...prev, services } : prev)),
-      toast: ({ message, kind }) => toast(message, kind),
+      toast: ({ message, kind, source }) => toast(message, kind, { source }),
       connected: () => {
         setConnected(true);
         if (wasDisconnected) load();
@@ -653,6 +671,7 @@ function App() {
     openPerson: (name) => go({ view: 'people', person: name }),
     clearMissingPerson: () => correct({ person: null }),
     personLink: (name) => link({ view: 'people', person: name }),
+    selectSettings: (id) => go({ view: 'settings', section: id }),
     settingsLink: (id) => link({ view: 'settings', section: id }),
     openPhoto: (key) => {
       go({ filter: 'all', album: null, tag: null });
@@ -669,6 +688,10 @@ function App() {
   const keyHandler = useRef();
   keyHandler.current = (event) => {
     if ((modal && !(modal.type === 'import' && importHidden)) || lightbox || cull) return;
+    if (drawer) {
+      if (event.key === 'Escape' && !event.defaultPrevented) setDrawer(null);
+      return;
+    }
     const meta = event.metaKey || event.ctrlKey;
     if (meta && event.key.toLowerCase() === 'z' && !event.shiftKey) {
       if (isTyping(event.target)) return;
@@ -827,7 +850,9 @@ function App() {
 
   return html`
     <div class="app ${dragging ? 'is-dragging' : ''} ${['library', 'map', 'bursts'].includes(view) ? '' : 'no-inspector'}" style=${{ '--tile': `${size}px` }}>
-      <header class="topbar">
+      ${drawer && html`<div class="drawer-shade" onClick=${() => setDrawer(null)} />`}
+      <header class="topbar" inert=${drawer ? true : undefined}>
+        <button class="icon-button compact-only" aria-label="Open navigation" aria-controls="navigation" onClick=${(e) => openDrawer('navigation', e)}><${Icon} name="menu" size=${20} /></button>
         <div class="brand">Lusil Studio</div>
         <div class="search">
           <${Icon} name="search" />
@@ -838,6 +863,10 @@ function App() {
               ? html`<button type="button" class="smart-toggle locked" onClick=${() => setModal({ type: 'setup', focus: 'clip' })} title="Needs image understanding"><${Icon} name="download" size=${13} /> Describe</button>`
               : data.services?.clip?.state === 'loading' && html`<span class="smart-toggle" title="Loading"><span class="spinner" /> Describe</span>`}
         </div>
+        ${['library', 'map', 'bursts'].includes(view) && html`
+          <button class="button compact-only ${selection.size ? 'selected-editor' : ''}" aria-controls="details" onClick=${(e) => openDrawer('details', e)}>
+            <${Icon} name=${selection.size ? 'pencil' : 'layers'} /> ${selection.size ? 'Edit' : 'Info'}
+          </button>`}
         <div class="topbar-actions">
           ${(processing.length > 0 || uploading > 0) && html`
             <button type="button" class="activity" onClick=${() => { if (uploads.length) { setImportHidden(false); setModal({ type: 'import', files: [] }); } else go({ filter: 'unpublished' }); }}>
@@ -872,7 +901,8 @@ function App() {
 
       ${!connected && html`<div class="banner">Reconnecting to the admin server…</div>`}
 
-      <nav class="sidebar">
+      <nav id="navigation" class="sidebar ${drawer === 'navigation' ? 'drawer-open' : ''}" aria-label="Navigation" onClick=${(e) => { if (e.target.closest('.nav')) setDrawer(null); }}>
+        <div class="drawer-head compact-only">Lusil Studio<button class="icon-button" aria-label="Close navigation" onClick=${() => setDrawer(null)}><${Icon} name="x" /></button></div>
         <ul>
           ${nav('library', 'Photos', allPhotos.length, 'grid')}
           ${nav('people', 'People', data.ai.faceStats?.people || null, 'person', !(data.ai.faceStats?.scanned > 0) && needed(assets, 'people'))}
@@ -898,7 +928,7 @@ function App() {
         </ul>
       </nav>
 
-      <main class="content">
+      <main class="content" inert=${drawer ? true : undefined}>
         ${view === 'library' && html`
           <div class="content-head">
             <div class="content-title">
@@ -978,7 +1008,8 @@ function App() {
         ${view === 'problems' && html`<${ProblemsView} problems=${data.problems} photosByKey=${data.photos} queue=${data.queue} actions=${actions} />`}
       </main>
 
-      ${['library', 'map', 'bursts'].includes(view) && html`<aside class="inspector">
+      ${['library', 'map', 'bursts'].includes(view) && html`<aside id="details" class="inspector ${drawer === 'details' ? 'drawer-open' : ''}">
+        <div class="drawer-head compact-only">${selection.size ? 'Edit selection' : 'Library info'}<button class="icon-button" aria-label="Close inspector" onClick=${() => setDrawer(null)}><${Icon} name="x" /></button></div>
         ${selected.length === 0 && html`<${LibrarySummary} counts=${counts} go=${go} />`}
         ${selected.length > 0 && html`
           <div class="inspector-head">
@@ -1017,7 +1048,7 @@ function App() {
       ${modal?.type === 'confirm' && html`<${Confirm} ...${modal} onClose=${() => setModal(null)} />`}
       ${lightboxPhoto && html`<${Lightbox} photo=${lightboxPhoto} onClose=${() => setLightbox(null)} onStep=${lightboxStep} />`}
 
-      <${Toasts} toasts=${toasts} onUndo=${(t) => { setToasts((prev) => prev.filter((x) => x.id !== t.id)); runUndo(t.undo); }} onClose=${(id) => setToasts((prev) => prev.filter((t) => t.id !== id))} />
+      <${Toasts} toasts=${modal?.type === 'setup' ? toasts.filter((t) => t.source !== 'assets') : toasts} onUndo=${(t) => { setToasts((prev) => prev.filter((x) => x.id !== t.id)); runUndo(t.undo); }} onClose=${(id) => setToasts((prev) => prev.filter((t) => t.id !== id))} />
     </div>
   `;
 }

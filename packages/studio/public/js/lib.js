@@ -123,6 +123,7 @@ const ICONS = {
   layers: 'M12 3l9 5-9 5-9-5 9-5zm-9 9l9 5 9-5M3 16l9 5 9-5',
   route: 'M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm12-10a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM6 15V9a4 4 0 0 1 4-4h6M18 9v6a4 4 0 0 1-4 4H8',
   copy: 'M9 9h11v11H9zM5 15H4V4h11v1',
+  menu: 'M3 6h18M3 12h18M3 18h18',
   pencil: 'M4 20h4L19 9l-4-4L4 16v4zM14 6l4 4',
   download: 'M12 4v11m0 0l-4.5-4.5M12 15l4.5-4.5M5 20h14',
 };

@@ -519,6 +519,11 @@ export function SettingsView({ section: routeSection, services, ai, photos, conf
 
   return html`
     <div class="settings-layout">
+      <label class="section-picker">Settings
+        <select class="control" value=${section} onChange=${(e) => actions.selectSettings(e.currentTarget.value)}>
+          ${SETTINGS_SECTIONS.map(([id, label]) => html`<option value=${id}>${label}${badge[id] ? ' · ' + badge[id][1] : ''}</option>`)}
+        </select>
+      </label>
       <nav class="settings-nav">
         <h2>Settings</h2>
         ${SETTINGS_SECTIONS.map(([id, label, icon]) => html`
@@ -527,7 +532,7 @@ export function SettingsView({ section: routeSection, services, ai, photos, conf
             ${badge[id] && html`<${Status} tone=${badge[id][0]}>${badge[id][1]}<//>`}
           </a>`)}
       </nav>
-      <div class="settings-main">
+      <div class="settings-main" key=${section}>
         ${section === 'importing' && html`
           <h2>Importing</h2>
           <${Group} title="Watch folders">

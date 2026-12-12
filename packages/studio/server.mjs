@@ -120,7 +120,7 @@ pipeline.on('queue', (queue) => broadcast('queue', queue));
 ai.on('status', (status) => broadcast('ai', status));
 ai.on('log', (line) => broadcast('toast', { kind: 'error', message: line }));
 for (const service of [watcher, backup, phone, clip, assets]) service.on('status', servicesChanged);
-assets.on('log', (line) => broadcast('toast', { kind: 'error', message: line }));
+assets.on('log', (line) => broadcast('toast', { source: 'assets', kind: 'error', message: line }));
 // Image-only tag ideas: recompute when CLIP is ready, after indexing, and when the tag list changes.
 const refreshIdeas = debounce(() => {
   store.refreshClip()
