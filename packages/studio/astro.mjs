@@ -2,7 +2,7 @@
  * Lusil Studio for Astro sites.
  *
  *   // astro.config.mjs
- *   import lusilStudio from './admin/astro.mjs';
+ *   import lusilStudio from '@lusil/studio/astro';
  *   export default defineConfig({ integrations: [lusilStudio()] });
  *
  * During `astro dev` it starts Studio next to the site (unless one is already

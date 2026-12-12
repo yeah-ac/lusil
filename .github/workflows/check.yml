@@ -17,7 +17,7 @@ jobs:
           cache: npm
           cache-dependency-path: |
             starter/package-lock.json
-            starter/admin/package-lock.json
+            packages/studio/package-lock.json
       - run: npm run bootstrap
       - run: npm run verify
       - run: node tools/sample-photos.mjs

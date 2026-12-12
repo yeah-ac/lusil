@@ -4,11 +4,11 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, mkdtempSync, rmSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { loadConfig } from '../admin/lib/config.mjs';
-import { Store } from '../admin/lib/store.mjs';
-import { Pipeline } from '../admin/lib/pipeline.mjs';
-import { commitPaths } from '../admin/lib/git.mjs';
-import { readGps } from '../admin/lib/privacy.mjs';
+import { loadConfig } from '../../packages/studio/lib/config.mjs';
+import { Store } from '../../packages/studio/lib/store.mjs';
+import { Pipeline } from '../../packages/studio/lib/pipeline.mjs';
+import { commitPaths } from '../../packages/studio/lib/git.mjs';
+import { readGps } from '../../packages/studio/lib/privacy.mjs';
 import { publishImages } from '../src/utils/object-storage.mjs';
 import { copyPhoto } from '../src/utils/build-public.mjs';
 

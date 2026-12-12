@@ -3,12 +3,12 @@
 A local app for adding photos to a static photo site and curating them. It handles tags, people, places, picks and dates, then publishes by committing to git. Everything runs on your machine. Publishing may push commits or upload to configured object storage. Backup targets can also be remote.
 
 ```bash
-npm run admin                        # from the site: installs Studio's packages on first run, then starts it
-node admin/server.mjs                # project in the current folder → http://127.0.0.1:4322
-node admin/server.mjs --root ../site --port 5000 --no-ai
+npm run admin                        # from the site: starts Studio
+npx lusil-studio                # project in the current folder → http://127.0.0.1:4322
+npx lusil-studio --root ../site --port 5000 --no-ai
 ```
 
-In a site checkout, Studio's packages (face detection, similarity, image understanding) are installed into `admin/node_modules`, apart from the site's own. `start.mjs` installs them on the first `npm run admin` or `astro dev`, and again when `admin/package-lock.json` changes. The site's install, which is all Cloudflare Pages runs, doesn't include them.
+Install Studio in your gallery with `npm install @lusil/studio`.
 
 The app only listens on 127.0.0.1 and has no login. Phone upload opens a second, LAN-only listener; see below.
 
@@ -75,19 +75,17 @@ About a quarter of photos tagged with people have no detectable face (backs of h
 
 ## Running with an Astro site
 
-`admin/astro.mjs` is an Astro integration. Add it to `astro.config.mjs` and `astro dev` starts Studio next to the site (on port 4322, unless a Studio is already running there). It also adds a **Lusil Studio** app to Astro's dev toolbar:
+`@lusil/studio/astro` is an Astro integration. Add it to `astro.config.mjs` and `astro dev` starts Studio next to the site (on port 4322, unless a Studio is already running there). It also adds a **Lusil Studio** app to Astro's dev toolbar:
 - Open the photo, tag or map you're looking at in Studio.
 - See the chosen site theme, and preview the others on the page you're on.
 
 ```js
-import { existsSync } from 'node:fs';
-const studio = existsSync(new URL('./admin/astro.mjs', import.meta.url))
-  ? (await import('./admin/astro.mjs')).default()   // options: { port: 4322, start: true }
-  : null;
-export default defineConfig({ integrations: [studio].filter(Boolean) });
+import { defineConfig } from 'astro/config';
+import studio from '@lusil/studio/astro';
+export default defineConfig({ integrations: [studio()] });
 ```
 
-Under `astro build` it does nothing, and Astro never ships the dev toolbar, so the production site contains no trace of Studio. The `existsSync` guard keeps the site working if `admin/` is removed. Set `LUSIL_STUDIO=off` to keep the toolbar app but not start Studio. Photo pages mark themselves for the app with a dev-only `data-studio-key` (the photo's key without the leading slash).
+Under `astro build` it does nothing, and Astro never ships the dev toolbar, so the production site contains no trace of Studio. Set `LUSIL_STUDIO=off` to keep the toolbar app but not start Studio. Photo pages mark themselves for the app with a dev-only `data-studio-key` (the photo's key without the leading slash).
 
 ## Configuration
 
@@ -139,9 +137,9 @@ The built-in pipeline (`lib/images.mjs`) makes, for each original, a full-size a
 The site build runs the same code, so what Studio shows is what the build publishes:
 
 ```bash
-node admin/build.mjs metadata   # every photo in thumb.dir → photos.json; what `npm run build` runs
-node admin/build.mjs images     # resize originals that have no copies yet
-node admin/build.mjs            # both
+npx lusil-studio-build metadata   # every photo in thumb.dir → photos.json; what `npm run build` runs
+npx lusil-studio-build images     # resize originals that have no copies yet
+npx lusil-studio-build            # both
 ```
 
 `build.mjs` reads the same config file (`defaultPipeline`, `locale`, `data`), leaves out photos whose override says `hidden: true`, and adds new tags to the taxonomy. It matches file extensions in any case (`.JPG` too), so a Linux build includes the same photos as a Mac.
@@ -185,7 +183,7 @@ Edits are stored in the overrides file and must be spread over the entry by your
 
 ## Requirements
 
-Use the Node version from the site’s `.node-version` and Git 2.40+ for publishing. Studio runs MobileNet and face analysis with TensorFlow.js and WebAssembly. Models are read from disk after download. Studio uses its own lockfile and `npm ci`. CI exercises import, metadata, duplicate detection, object staging and local Git publication on macOS, Windows and Linux.
+Use the Node version from the site’s `.node-version` and Git 2.40+ for publishing. Studio runs MobileNet and face analysis with TensorFlow.js and WebAssembly. Models are read from disk after download. CI exercises import, metadata, duplicate detection, object staging and local Git publication on macOS, Windows and Linux.
 
 For HEIC and HEIF imports, Studio tries sharp, macOS sips, then ImageMagick with HEIC support. Keep the original and the converted JPEG together. Use JPEG or PNG if no decoder is installed.
 

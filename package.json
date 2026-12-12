@@ -5,7 +5,7 @@
   "license": "MIT",
   "engines": { "node": ">=22.23.4" },
   "scripts": {
-    "bootstrap": "npm ci --prefix starter && npm ci --prefix starter/admin",
+    "bootstrap": "npm ci --prefix starter && npm ci --prefix packages/studio",
     "test": "npm test --prefix starter && npm run check --prefix starter && node starter/tools/demo.mjs --check",
     "build": "node scripts/site.mjs && node starter/tools/demo.mjs --export",
     "packages": "node scripts/packages.mjs",

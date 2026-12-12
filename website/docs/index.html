@@ -7,14 +7,9 @@
 </head>
 <body><header><a class="word" href="/">lusil</a><nav><a href="https://demo.lusil.yeah.ac/">Demo ↗</a><a href="https://github.com/yeah-ac/lusil">GitHub ↗</a></nav></header>
 <main class="guide"><p class="label">Documentation / Getting started</p><h1>Your first gallery</h1>
-<p>Install Node.js 24 and Git. Start with a copy of the <a href="https://github.com/yeah-ac/lusil-starter">Lusil starter</a> in an empty folder. Keep your repository private if it contains personal metadata.</p>
-<pre><code>git clone https://github.com/yeah-ac/lusil-starter.git my-photos
-cd my-photos
-git remote remove origin
-npm ci
-npm run demo</code></pre>
-<p>The demo uses six credited Unsplash photos in a temporary gallery. Press Ctrl+C to stop it.</p>
-<h2>Set up your site</h2><pre><code>npm run setup
+<p>Install Node.js 24 and Git. Choose <strong>Use this template</strong> on <a href="https://github.com/yeah-ac/lusil-starter">Lusil Starter</a>. Create a private repository, clone it and open its folder.</p>
+<h2>Set up your site</h2><pre><code>npm install
+npm run setup
 npm run dev</code></pre>
 <p>Pick a title, date format and public address. Locations are off by default. Change these settings later in <code>site.config.mjs</code>.</p>
 <h2>Curate in Studio</h2><p>Open <a href="http://127.0.0.1:4322/">Studio</a> and drag in a JPEG. Open the <a href="http://localhost:4321/">gallery preview</a> in another tab. Title an album to give it a page, or mark a frame as a pick to feature it on the home page.</p>
@@ -23,6 +18,7 @@ npm run dev</code></pre>
 <h2>Publish</h2><pre><code>npm run build
 npm run preview</code></pre>
 <p>Upload only the contents of <code>dist/</code> to a static host. For automatic builds, connect your own Git remote and set the build command to <code>npm run build</code> and the output folder to <code>dist</code>.</p>
-<p><a href="https://github.com/yeah-ac/lusil-starter#other-hosts">Hosting and object storage ↗</a> · <a href="https://github.com/yeah-ac/lusil-starter/tree/main/admin">Studio guide ↗</a></p><h2>Updating your site</h2>
-<p>Back up your originals and local settings, then commit your work on a branch. Compare the version you started with against the latest starter. Apply the relevant changes, keeping your configuration, photos and data. Run <code>npm ci</code>, <code>npm ci --prefix admin</code>, <code>npm test</code> and <code>npm run build</code>. Preview the result before deploying. Running the creator again does not update a site.</p></main>
+<p><a href="https://github.com/yeah-ac/lusil/tree/main/packages/studio">Studio guide ↗</a></p>
+<h2>Updating your site</h2>
+<p>Commit your changes and back up your originals. Run <code>npm install --save-exact @lusil/studio@latest</code> to update Studio. Run <code>npm run build</code> and preview the result. Gallery layout changes can be reviewed separately in the starter repository.</p></main>
 <footer><a href="/">← Lusil</a><a href="https://yeah.ac">yeah.ac</a></footer></body></html>

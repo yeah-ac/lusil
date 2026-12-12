@@ -6,7 +6,7 @@
  *
  *   node tools/sample-photos.mjs [--root <site>] [--out <originals folder>]
  *
- * Then `node admin/build.mjs` resizes them and writes photos.json. If the site
+ * Then `npx lusil-studio-build` resizes them and writes photos.json. If the site
  * has no photo-overrides.json yet, one is written with tags for the samples.
  * One file is named with an upper-case .JPG, as cameras do, so builds on Linux
  * (where file names are case-sensitive) are checked to include it.

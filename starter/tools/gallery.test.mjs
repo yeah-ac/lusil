@@ -5,8 +5,8 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, 
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import sharp from 'sharp';
-import { createImagePipeline, writePhotos } from '../admin/lib/images.mjs';
-import { readGps } from '../admin/lib/privacy.mjs';
+import { createImagePipeline, writePhotos } from '../../packages/studio/lib/images.mjs';
+import { readGps } from '../../packages/studio/lib/privacy.mjs';
 import { publicPhoto, visiblePhotos } from '../src/utils/publication.mjs';
 
 function temporary(t) {

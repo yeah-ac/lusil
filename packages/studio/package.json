@@ -56,6 +56,6 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/yeah-ac/lusil.git",
-    "directory": "starter/admin"
+    "directory": "packages/studio"
   }
 }

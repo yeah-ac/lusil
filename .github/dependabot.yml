@@ -1,7 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: npm
-    directories: ["/starter", "/starter/admin"]
+    directories: ["/starter", "/packages/studio"]
     schedule:
       interval: monthly
     groups:
