@@ -48,7 +48,16 @@ figcaption { margin-top:14px; color:var(--soft); font:14px/1.5 Courier,monospace
 .step p { margin:16px 0 0; max-width:46ch }
 .step .screen { width:100%; max-width:760px; justify-self:center }
 .number { display:block; margin-bottom:18px; font:15px/1.2 Courier,monospace; color:var(--accent) }
-#edit .screen { max-width:330px }
+.product #people .screen { max-width:390px }
+.step small { display:block; margin-top:18px; color:var(--soft) }
+.pair { display:grid; grid-template-columns:1fr 1.07fr; align-items:center; gap:20px }
+.manual figure .screen { width:fit-content; max-width:100%; margin:auto }
+.manual figure .screen img { width:revert; box-shadow:none }
+.manual h3[id] { scroll-margin-top:70px }
+@media(max-width:600px) {
+  .pair { grid-template-columns:1fr }
+  .pair .screen { max-width:375px }
+}
 #themes .screen { max-width:530px }
 .closing { border-top:1px solid var(--line); padding:36px 0 }
 .closing p { font:26px/1.35 Caslon,serif; margin:0 }

@@ -31,8 +31,10 @@
         <strong>Edit a shoot</strong>
         <a href="#review">Review and rate</a>
         <a href="#tags">Captions and tags</a>
+        <a href="#suggestions">Tag suggestions</a>
         <a href="#search">Search and filters</a>
-        <a href="#downloads">People and downloads</a>
+        <a href="#downloads">Optional downloads</a>
+        <a href="#people">People</a>
         <a href="#places">Dates, maps and GPX</a>
         <a href="#privacy">Privacy</a>
         <strong>Go live</strong>
@@ -107,7 +109,12 @@ npm run dev</code></pre>
       <p>Press <kbd>1</kbd> through <kbd>5</kbd> to give a star rating. Press <kbd>0</kbd> to remove it. Picks and photos rated four stars or higher appear first on the starter home page. Captioned photos can appear too. Clearing a pick doesn’t make a photo private.</p>
       <h3>Hide, reject or discard?</h3>
       <p>Use <strong>Hide</strong> to leave a photograph out of the public gallery while keeping it in Studio. Rejects also stay out of the starter build. <strong>Discard</strong> moves the original into a hidden <code>.discarded</code> folder. Read the confirmation carefully. If the photo was already online, publish the change and check the old link.</p>
-      <p>For a burst, open <strong>Similar shots</strong> after installing Photo similarity. Compare the group before choosing a keeper. The keep-one action rejects the others.</p>
+      <h3 id="similar">Compare similar shots</h3>
+      <p>For a burst, open <strong>Similar shots</strong> after installing Photo similarity. Compare the group before choosing a keeper. Click the photo you want to keep. Studio marks the others as rejects. Check the flags before publishing.</p>
+      <figure>
+        <a class="screen" href="/studio/compare.webp"><img src="/studio/compare.webp" width="712" height="311" loading="lazy" alt="Enlarge Similar shots with one frame marked Keep and the other Reject"></a>
+        <figcaption>For this example we imported two exports of one AI-generated group portrait. Studio grouped them together.</figcaption>
+      </figure>
     </section>
     <section id="tags" tabindex="-1">
       <h2>Help people find a photograph</h2>
@@ -124,10 +131,35 @@ npm run dev</code></pre>
       <p>In <strong>Tags → Tag presets</strong>, enter a name, choose tags and click <strong>Save preset</strong>. Select a photo and click the preset in the inspector to apply the whole set.</p>
       <p>To merge two spellings, rename one tag to match the other in <strong>Tags</strong> and confirm <strong>Merge tags</strong>. Check the affected photos before deleting a tag.</p>
     </section>
+    <section id="suggestions" tabindex="-1">
+      <h2>Let the first photo help tag the next</h2>
+      <p>Try this with two pictures taken a minute apart. We used AI-generated portraits of four fictional friends, with sample dates and coordinates beside the Seine. The screenshots show Studio’s actual recommendations.</p>
+      <ol>
+        <li>Give the first frame a few tags. We chose <em>friends</em>, <em>autumn</em> and <em>Seine</em>.</li>
+        <li>Select the second frame. Under <strong>Tags</strong>, look for the small words beside each suggestion. <strong>day</strong> means the pictures were taken close together in time, <strong>near</strong> means they were taken close together and <strong>look</strong> means they look alike.</li>
+        <li>Click a suggestion or press its number to add it. Use the × beside one you don’t want. <strong>Dismiss</strong> clears the remaining suggestions in that group.</li>
+      </ol>
+      <figure>
+        <a class="screen" href="/studio/recommend.webp"><img src="/studio/recommend.webp" width="375" height="392" loading="lazy" alt="Enlarge Tag suggestions grouped by face, nearby photos, place and image content"></a>
+        <figcaption>Here, 4 adds friends. Add 6 confident includes three proposed names, so check the faces first.</figcaption>
+      </figure>
+      <p>Same-day and nearby suggestions work without downloads. <a href="#downloads">Photo similarity</a> adds visual comparisons. <strong>From the image</strong> uses Image understanding to suggest words from the picture itself. It suggested <em>cafe</em> for a photo taken outdoors. You can leave that one out.</p>
+      <h3 id="placenames">Turn coordinates into place names</h3>
+      <p>Download <strong>Place names</strong> in Settings. Select a photo with GPS data, or <a href="#places">place it on the map</a>. Studio looks up a nearby city and country in its local <a href="https://www.geonames.org/">GeoNames</a> data. Check the result, especially near a town or district boundary.</p>
+      <figure>
+        <a class="screen" href="/studio/where.webp"><img src="/studio/where.webp" width="351" height="346" loading="lazy" alt="Enlarge Location inspector with a sample pin beside the Seine in Paris"></a>
+        <figcaption>The sample pin returned Paris 07 Palais-Bourbon and France. Map © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>.</figcaption>
+      </figure>
+      <p>Studio leaves place names and image guesses out of the bulk action. Once you accept a place as a tag, it can appear on the public site even when coordinates are hidden. Review those tags alongside your <a href="#privacy">privacy zones</a>.</p>
+    </section>
     <section id="search" tabindex="-1">
       <h2>Find a picture again</h2>
       <p>Press <kbd>/</kbd> and enter a word from a caption or tag. Try <strong>No tags</strong> to find unfinished work or <strong>Not published</strong> to see what’s waiting. Clear the search and return to <strong>All photos</strong> if a frame seems to be missing. Check the selected album and filters too.</p>
-      <p>After installing Image understanding, try <strong>Describe</strong> with a phrase like “snow above a blue lake”. It looks at the pictures themselves. <strong>From the image</strong> uses the same download to suggest tags.</p>
+      <p>After installing Image understanding, try <strong>Describe</strong> and type what you remember. In our Paris album, “friends drinking coffee” brings up the shot with the cups first, even though neither frame has a coffee tag.</p>
+      <figure>
+        <a class="screen" href="/studio/describe.webp"><img src="/studio/describe.webp" width="712" height="600" loading="lazy" alt="Enlarge Describe results for friends drinking coffee with the coffee cups in the first frame"></a>
+        <figcaption>Describe ranks the closest matches first. Turn it off to go back to searching your own words.</figcaption>
+      </figure>
     </section>
     <section id="downloads" tabindex="-1">
       <h2>Choose what to download</h2>
@@ -136,11 +168,28 @@ npm run dev</code></pre>
         <a href="/studio/downloads.webp"><img src="/studio/downloads.webp" width="836" height="331" loading="lazy" alt="Enlarge screenshot. The four optional downloads with their sizes and features"></a>
         <figcaption>You can come back here whenever you need another feature.</figcaption>
       </figure>
-      <h3>Put a name to a face</h3>
-      <p>Install <strong>Face recognition</strong> and open <strong>People</strong>. Start with a clear face in an unnamed group. Give it a name, check the proposed matches and mark mistakes as the wrong person. Choose a cover photo that makes the person easy to recognise.</p>
-      <p>Face data and annotations stay local by default. Names you put in tags or captions can appear on the site. Ask before identifying someone publicly.</p>
       <h3>Check progress</h3>
       <p><strong>Settings → Faces &amp; similarity</strong> shows the face scan and similarity index. <strong>Search &amp; places</strong> shows the description index and place data. Download <strong>Place names</strong> for town and country tag suggestions from GPS coordinates.</p>
+    </section>
+    <section id="people" tabindex="-1">
+      <h2>Find the same person in another photo</h2>
+      <p>Install <strong>Face recognition</strong> under <a href="#downloads">Settings → Downloads</a>. Give Studio time to scan the library, then open <strong>People</strong>. In this example we used four fictional friends in two AI-generated photographs.</p>
+      <ol>
+        <li>Select a photo in the library. Click the box around a face and type a name. Start with a clear view of one person.</li>
+        <li>Open <strong>People</strong>. The blue count under a portrait tells you how many possible matches are waiting. Open the portrait and choose <strong>To review</strong>.</li>
+        <li>Select the faces that belong together and click <strong>Confirm</strong>. Select any mistakes separately and choose <strong>Not June</strong> if you’re reviewing June’s photos.</li>
+      </ol>
+      <figure>
+        <a class="screen" href="/studio/friends.webp"><img src="/studio/friends.webp" width="756" height="288" loading="lazy" alt="Enlarge People showing four fictional friends and three matches to review"></a>
+        <figcaption>June has one confirmed photo and one possible match. Maya has no matches waiting.</figcaption>
+      </figure>
+      <p>You can also check a match in the photo itself. Click the dashed box labelled <strong>June?</strong>. Choose <strong>Yes, June</strong> or <strong>No</strong>. If Studio mistakes an object for a face, choose <strong>Not a person</strong> in the face panel.</p>
+      <figure>
+        <a class="screen" href="/studio/nameface.webp"><img src="/studio/nameface.webp" width="383" height="496" loading="lazy" alt="Enlarge Studio asking whether the face in the red scarf is June"></a>
+        <figcaption>The question mark means Studio is waiting for you to check the match.</figcaption>
+      </figure>
+      <p>Use <strong>Confirmed</strong> to choose a cover and <strong>Photos</strong> to see the full frames. If Studio misses a face, you can still add a name as a tag.</p>
+      <p><strong>Before you share</strong>, check who’s named in the photo. Face descriptors and annotations stay local by default. Naming a face also adds a tag to the photo. That name can be public. Check the tags and captions with the people in the pictures before publishing.</p>
     </section>
     <section id="places" tabindex="-1">
       <h2>Put a shoot on the map</h2>
