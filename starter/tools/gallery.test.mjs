@@ -9,6 +9,13 @@ import { createImagePipeline, writePhotos } from '../../packages/studio/lib/imag
 import { readGps } from '../../packages/studio/lib/privacy.mjs';
 import { publicPhoto, visiblePhotos } from '../src/utils/publication.mjs';
 
+// Windows can keep a previously decoded JPEG memory-mapped. Replace the
+// fixture instead of truncating the mapped file while simulating an edit.
+function replaceFixture(path, bytes) {
+  rmSync(path);
+  writeFileSync(path, bytes);
+}
+
 function temporary(t) {
   const root = mkdtempSync(join(tmpdir(), 'gallery test '));
   t.after(() => rmSync(root, { force: true, recursive: true }));
@@ -53,7 +60,7 @@ test('private originals retain GPS while derivatives and metadata omit it', asyn
 test('failed regeneration keeps working copies and cleans temporary files', async t => {
   const { root, original, pipeline, rel, outputs } = await fixture(t);
   const previous = outputs.map(path => readFileSync(path));
-  writeFileSync(original, 'unreadable');
+  replaceFixture(original, 'unreadable');
   await assert.rejects(pipeline.processOriginal(rel, { force: true }));
   assert.deepEqual(outputs.map(path => readFileSync(path)), previous);
   assert.ok(!readdirSync(root, { recursive: true }).some(name => name.endsWith('.tmp')));
@@ -61,11 +68,12 @@ test('failed regeneration keeps working copies and cleans temporary files', asyn
 
 test('reprocessing updates JPEG and AVIF and repairs interrupted outputs', async t => {
   const { original, pipeline, rel, outputs, build } = await fixture(t);
-  await sharp({ create: { width: 70, height: 40, channels: 3, background: 'red' } }).jpeg().toFile(original);
+  const edited = await sharp({ create: { width: 70, height: 40, channels: 3, background: 'red' } }).jpeg().toBuffer();
+  replaceFixture(original, edited);
   await pipeline.processOriginal(rel, { force: true });
   for (const path of outputs) assert.equal((await sharp(path).metadata()).width, 70);
-  writeFileSync(outputs[0], '');
-  writeFileSync(outputs[3], '');
+  replaceFixture(outputs[0], '');
+  replaceFixture(outputs[3], '');
   await pipeline.processOriginal(rel);
   await build();
   for (const path of outputs) assert.equal((await sharp(path).metadata()).width, 70);
