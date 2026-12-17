@@ -1,6 +1,6 @@
 # Lusil
 
-**A home for your photography.** Curate photographs locally in Lusil Studio and publish a static gallery on your own domain.
+**A home for your photography.** Curate photographs locally in Lusil Studio and publish a static gallery on your own domain
 
 [Project](https://lusil.yeah.ac/) · [Documentation](https://lusil.yeah.ac/docs/) · [Demo](https://demo.lusil.yeah.ac/) · [Starter](https://github.com/yeah-ac/lusil-starter)
 
