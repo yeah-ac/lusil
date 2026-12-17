@@ -1,30 +1,99 @@
 @font-face{font-family:Caslon;src:url(/fonts/libre-caslon-text/libre-caslon-text-normal-400.woff2);font-display:swap}
 @font-face{font-family:Caslon;src:url(/fonts/libre-caslon-text/libre-caslon-text-italic-400.woff2);font-style:italic;font-display:swap}
-@font-face{font-family:Franklin;src:url(/fonts/libre-franklin/libre-franklin-normal-300-700.woff2);font-display:swap}
-*{box-sizing:border-box}
-body{margin:auto;padding:0 6vw;max-width:1550px;background:#f8f6ef;color:#192d27;font:400 16px/1.65 Franklin,sans-serif}
-header,footer,nav,.actions,figcaption{display:flex;align-items:center;justify-content:space-between;gap:2rem}
-header,footer{padding:1.6rem 0;font-size:.92rem}
-header{border-bottom:1px solid #c6cbc0}
-footer{border-top:1px solid #c6cbc0}
-a{color:inherit;text-underline-offset:.25em}
-header a,footer a{text-decoration:none}
-a:hover{text-decoration:underline}
-.word{font:2.7rem Caslon,serif;letter-spacing:-.08em}
-.hero,.steps{display:grid;align-items:center;gap:6vw;padding:5vw 0}
-.hero{grid-template-columns:1.05fr 1fr}
-h1,h2{font:normal clamp(3.2rem,6.35vw,6.5rem)/1.07 Caslon,serif;letter-spacing:-.055em;margin:.4em 0}
-em{display:block;color:#426854}
-.intro{font-size:clamp(1rem,1.35vw,1.28rem);max-width:39ch}
-.actions{justify-content:flex-start;flex-wrap:wrap;margin-top:2rem;font-size:.95rem}
-.button{background:#192d27;color:white;padding:.85rem 1.3rem;border-radius:4px;text-decoration:none}
-.button span{margin-left:1rem}
-figure{margin:0}img{width:100%;height:auto;display:block;background:#d6dfd3}
-figcaption,.label{font-size:.75rem;letter-spacing:.08em;color:#465c50}
-figcaption{margin-top:.7rem;gap:.5rem}.label{text-transform:uppercase;letter-spacing:.15em}
-.steps{grid-template-columns:repeat(3,1fr);align-items:start;border-top:1px solid #c6cbc0}
-h2{font-size:1.8rem;letter-spacing:-.035em;margin-top:1em}
-.guide{max-width:700px;margin:5rem auto}.guide h1{font-size:3.6rem}
-.guide h2{margin-top:2.2rem}
-pre{padding:1.2rem;background:#192d27;color:#fff;overflow:auto;border-radius:4px;line-height:1.7}
-@media(max-width:800px){.hero,.steps{grid-template-columns:1fr;padding:3rem 0;gap:2rem}h1{font-size:clamp(2.6rem,11vw,5rem)}footer,nav,.actions{gap:1rem}footer{font-size:.8rem}.guide h1{font-size:2.7rem}}
+@font-face{font-family:Franklin;src:url(/fonts/libre-franklin/libre-franklin-normal-300-700.woff2);font-weight:300 700;font-display:swap}
+
+* { box-sizing:border-box }
+body {
+  --line:#e2dfd8;
+  --accent:#245bb5;
+  --soft:#625f59;
+  margin:auto;
+  padding:0 clamp(20px,5vw,88px);
+  max-width:1536px;
+  color:#1d1c1a;
+  background:#f6f5f2;
+  font:400 16px/1.65 Franklin,sans-serif;
+}
+.gallery {
+  --line:#40384f;
+  --accent:#93c2ff;
+  --soft:#bbb0d3;
+  color:#f5f1ff;
+  background:#1a1628;
+}
+a { color:inherit; text-underline-offset:.24em }
+a:hover, a[aria-current], article a, .start { color:var(--accent) }
+:focus-visible { outline:2px solid var(--accent); outline-offset:4px }
+header, footer, header nav, figcaption {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:clamp(14px,2.4vw,36px);
+}
+header, footer { padding:22px 0; font-size:14px }
+header { border-bottom:1px solid var(--line) }
+footer { border-top:1px solid var(--line); color:var(--soft) }
+header a, footer a, aside a { text-decoration:none }
+.word { font:36px/1.1 Caslon,serif; letter-spacing:-.065em }
+h1,h2 { margin:0; font:400 clamp(32px,3.8vw,56px)/1.14 Caslon,serif; letter-spacing:-.045em }
+.intro {
+  display:grid;
+  grid-template-columns:1.55fr 1fr;
+  gap:6vw;
+  align-items:center;
+  margin:clamp(24px,2.4vw,38px) 0;
+}
+.intro em { display:block; color:#c8bbea }
+.intro p { margin:0 0 12px; max-width:42ch; color:#ded9eb }
+.viewer { display:grid; grid-template-columns:minmax(0,1fr) 12%; gap:1.4vw; align-items:start }
+figure { margin:0 }
+img { display:block; width:100%; height:100%; object-fit:cover; background:#302940 }
+figure img { height:auto; aspect-ratio:3/2 }
+figcaption { margin-top:14px; justify-content:start; font:14px/1.5 Courier,monospace }
+figcaption span, figcaption a { color:var(--soft) }
+figcaption a { margin-left:auto; text-align:right }
+.strip:not([hidden]) { display:grid; align-content:start; grid-template-columns:minmax(0,1fr); gap:min(1vw,14px) }
+button { min-width:0; width:100%; padding:0; border:none; background:none; cursor:pointer; aspect-ratio:3/2; opacity:.62 }
+button:hover, button:focus-visible, button[aria-pressed=true] { opacity:1 }
+button[aria-pressed=true]:not(:focus-visible) { outline:2px solid #c8bbea; outline-offset:3px }
+.demo { margin:36px 0 56px }
+.guide { max-width:1040px; margin:clamp(42px,6vw,96px) auto }
+.manual .guide { display:grid; grid-template-columns:224px minmax(0,680px); gap:7vw }
+aside { position:sticky; top:36px; align-self:start; font-size:14px; color:var(--soft) }
+aside strong { color:#1d1c1a }
+aside nav { display:grid; gap:10px; padding:16px 0; margin-bottom:16px; border-bottom:1px solid var(--line) }
+aside>a { color:var(--accent) }
+.lead { font-size:19px; color:var(--soft) }
+article section { margin-top:42px; padding-top:32px; border-top:1px solid var(--line); scroll-margin-top:12px }
+h2 { font-size:32px }
+code { font: .9em/1.7 Menlo,monospace; overflow-wrap:anywhere }
+pre { background:white; border:1px solid var(--line); padding:16px 20px; border-radius:8px; white-space:pre-wrap }
+dl { display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:14px }
+dd { margin:0 }
+.gallery { max-width:clamp(980px, 123svh, 1536px) }
+.strip button:focus-visible { outline:3px solid white; outline-offset:2px }
+.strip button { overflow:hidden }
+.manual figure { margin-top:24px }
+.manual figure img { border:1px solid var(--line); border-radius:8px }
+.manual figcaption { display:block; color:var(--soft) }
+.manual figcaption a { color:var(--accent) }
+.manual h1 { font-size:clamp(34px,4vw,50px) }
+kbd { background:white; border:1px solid var(--line); padding:2px 6px; border-radius:4px }
+aside nav a { padding:5px 10px; margin-inline:-10px; border-radius:6px }
+aside nav a:is(:hover,:focus-visible) { background:#e4edfc }
+@media(max-width:800px) {
+  .manual .guide,.intro,.viewer { grid-template-columns:minmax(0,1fr); gap:20px }
+  aside { position:static; margin-bottom:12px }
+  aside nav { display:flex; flex-wrap:wrap; gap:8px 18px }
+  .strip:not([hidden]) { grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px }
+  figcaption { flex-wrap:wrap; gap:4px 12px; font-size:12px }
+  header,footer { font-size:13px }
+  .word { font-size:30px }
+  .intro p { max-width:none }
+  .intro h1 { font-size:clamp(26px,7vw,40px) }
+  .strip button { min-height:32px }
+  aside nav a { margin:0; padding:4px 0 }
+  aside nav { gap:6px 16px }
+  pre { padding:12px }
+  header nav { gap:12px }
+}
