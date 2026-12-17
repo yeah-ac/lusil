@@ -32,10 +32,14 @@ try {
   const index = JSON.parse(readFileSync('starter/dist-demo/search-index.json'));
   assert.equal(index.length, 6);
   assert.ok(index.every(photo => photo.thumb.startsWith('https://images.unsplash.com/')));
-  for (const file of ['index.html','docs/index.html','style.css','favicon.svg','sitemap.xml','404.html','robots.txt','_headers']) assert.ok(existsSync('dist/site/' + file));
+  for (const file of ['index.html','docs/index.html','docs/guide.js','style.css','favicon.svg','sitemap.xml','404.html','robots.txt','_headers']) assert.ok(existsSync('dist/site/' + file));
   const homepage = readFileSync('dist/site/index.html', 'utf8');
   assert.match(homepage, /src="\/studio\/library\.webp"/);
-  for (const [, path] of homepage.matchAll(/<img [^>]*src="([^"]+)"/g)) {
+  const guide = readFileSync('dist/site/docs/index.html', 'utf8');
+  for (const [, id] of guide.matchAll(/href="#([^"]+)"/g)) {
+    assert.ok(guide.includes(`id="${id}"`), id);
+  }
+  for (const [, path] of (homepage + guide).matchAll(/<img [^>]*src="([^"]+)"/g)) {
     assert.ok(statSync(join('dist/site', path)).size > 0, path);
   }
   console.log('Verified two package archives, the product site, demo and ' + names.length + ' clean starter files.');

@@ -37,7 +37,7 @@ figcaption { margin-top:14px; color:var(--soft); font:14px/1.5 Courier,monospace
 .intro { margin:clamp(28px,3vw,48px) 0 }
 .intro h1 { font-size:clamp(42px,4.6vw,64px) }
 .intro em, .step a { color:var(--accent) }
-.intro p { margin:14px 0 0; line-height:1.55; font-size:clamp(16px,1.35vw,19px) }
+.intro p { max-width:52ch; margin:14px 0 0; line-height:1.55; font-size:clamp(16px,1.35vw,19px) }
 .actions, .closing { font-size:15px }
 .start { display:inline-block; padding:11px 20px; border-radius:7px; color:white; background:var(--accent); text-decoration:none; font-weight:600 }
 .start:hover { color:white; background:#18488f }
@@ -54,10 +54,11 @@ figcaption { margin-top:14px; color:var(--soft); font:14px/1.5 Courier,monospace
 .closing p { font:26px/1.35 Caslon,serif; margin:0 }
 .guide { max-width:1040px; margin:clamp(42px,6vw,96px) auto }
 .manual .guide { display:grid; grid-template-columns:224px minmax(0,680px); gap:7vw }
-aside { position:sticky; top:36px; align-self:start; font-size:14px; color:var(--soft) }
+aside { position:sticky; top:16px; max-height:calc(100svh - 32px); overflow:auto; padding:6px; align-self:start; font-size:14px; color:var(--soft) }
 aside strong { color:#1d1c1a }
-aside nav { display:grid; gap:10px; padding:16px 0; margin-bottom:16px; border-bottom:1px solid var(--line) }
-aside>a { color:var(--accent) }
+aside nav { display:grid; gap:1px; padding:0 0 16px; margin-bottom:16px; border-bottom:1px solid var(--line) }
+aside nav strong { margin:16px 0 4px; padding-left:8px }
+#contents>a { color:var(--accent) }
 .lead { font-size:19px; color:var(--soft) }
 article section { margin-top:42px; padding-top:32px; border-top:1px solid var(--line); scroll-margin-top:12px }
 h2 { font-size:32px }
@@ -71,23 +72,45 @@ dd { margin:0 }
 .manual figcaption a { color:var(--accent) }
 .manual h1 { font-size:clamp(34px,4vw,50px) }
 kbd { background:white; border:1px solid var(--line); padding:2px 6px; border-radius:4px }
-aside nav a { padding:5px 10px; margin-inline:-10px; border-radius:6px }
-aside nav a:is(:hover,:focus-visible) { background:#e4edfc }
+aside nav a { padding:4px 8px; border-radius:6px }
+aside nav a:is(:hover,:focus-visible,[aria-current]) { background:#e4edfc }
 @media(max-width:800px) {
   .manual .guide,.step { grid-template-columns:minmax(0,1fr); gap:20px }
+  .intro h1 { font-size:clamp(32px,8vw,42px) }
   .intro,.closing { flex-direction:column; align-items:start }
   .step { gap:28px }
   .step p { max-width:60ch }
   .product footer { flex-wrap:wrap }
-  aside { position:static; margin-bottom:12px }
-  aside nav { display:flex; flex-wrap:wrap; gap:8px 18px }
+  aside { position:sticky; top:0; z-index:1; background:#f6f5f2; border-bottom:1px solid var(--line); max-height:75svh }
+  article section, #guide { scroll-margin-top:68px }
   figcaption { flex-wrap:wrap; gap:4px 12px; font-size:12px }
   header,footer { font-size:13px }
   .word { font-size:30px }
-  aside nav a { margin:0; padding:4px 0 }
-  aside nav { gap:6px 16px }
+  aside nav a { padding:7px 8px }
   pre { padding:12px }
   header nav { gap:12px }
 }
 details { margin-bottom:28px; color:var(--soft); font-size:14px }
 summary { cursor:pointer; width:fit-content }
+
+.manual .guide { margin-top:36px }
+.manual h3 { font-size:18px; margin:30px 0 8px }
+.manual li { padding-left:6px; margin:10px 0 }
+.manual ol { padding-left:22px }
+.manual li::marker { color:var(--accent); font-weight:600 }
+.manual figure a { display:block; cursor:zoom-in }
+.manual figure img { max-width:100%; width:auto; margin:auto }
+.manual figcaption { font:14px/1.55 Franklin,sans-serif; text-align:center; margin:10px auto 28px }
+.manual dt { font-weight:600 }
+.manual dl { grid-template-columns: minmax(0,1fr) minmax(0,1.8fr); gap:14px; overflow-wrap:anywhere }
+aside input { width:100%; margin-top:4px; padding:8px; font:inherit; border:1px solid #948f85; border-radius:6px }
+aside button { width:100%; background:none; border:none; font:600 16px/2.5 Franklin,sans-serif; text-align:left; color:var(--accent); cursor:pointer }
+aside button::after { content:'+'; float:right }
+aside button[aria-expanded=true]::after { content:'−' }
+.skip:not(:focus) { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+.manual section:focus-visible { outline:2px solid var(--accent); outline-offset:4px }
+@media(max-width:800px) {
+  .manual .guide { margin-top:8px }
+  .manual h1 { font-size:36px }
+  .manual aside:has(button[hidden]) { position:static; max-height:none }
+}

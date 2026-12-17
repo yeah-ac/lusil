@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Install Lusil, import your first photograph in Studio and deploy your own static gallery."><title>Get started with Lusil</title><link rel="canonical" href="https://lusil.yeah.ac/docs/">
-<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><meta property="og:title" content="Get started with Lusil"><meta property="og:type" content="website">
+<meta name="description" content="Learn how to use Lusil Studio, from importing a shoot to publishing your gallery and backing up your originals."><title>Studio guide · Lusil</title><link rel="canonical" href="https://lusil.yeah.ac/docs/">
+<link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><meta property="og:title" content="Studio guide · Lusil"><meta property="og:type" content="website">
 <meta property="og:url" content="https://lusil.yeah.ac/docs/"><meta property="og:description" content="Curate photographs locally in Lusil Studio and publish a static site on your own domain.">
-<meta property="og:image" content="https://images.unsplash.com/photo-1632335479115-1e3db2cdd262?fit=crop&amp;w=1200&amp;h=630&amp;fm=jpg">
-<meta property="og:image:alt" content="Snow above the lake by Philip Ho on Unsplash">
+<meta property="og:image" content="https://lusil.yeah.ac/studio/library.webp">
+<meta property="og:image:alt" content="Field Notes in the Studio library">
 <meta name="twitter:card" content="summary_large_image">
 </head>
-<body class="manual">
+<body class="manual" id="top">
 <header>
   <a class="word" href="/">Lusil</a>
   <nav aria-label="Main">
@@ -17,64 +17,254 @@
     <a href="https://github.com/yeah-ac/lusil">GitHub ↗</a>
   </nav>
 </header>
-<main class="guide" id="top">
+<main class="guide">
   <aside>
-    <strong>On this page</strong>
-    <nav aria-label="On this page">
-      <a href="#install">Installation</a>
-      <a href="#studio">Your first album</a>
-      <a href="#privacy">Privacy</a>
-      <a href="#publish">Publishing</a>
-      <a href="#updates">Updates</a>
-    </nav>
-    <a href="https://github.com/yeah-ac/lusil/tree/main/packages/studio">Studio reference ↗</a>
+    <a class="skip" href="#guide">Skip to guide</a>
+    <button hidden type="button" aria-expanded="false" aria-controls="contents">Guide contents</button>
+    <div id="contents">
+      <label hidden>Find a topic<input type="search" placeholder="Search the guide"></label>
+      <nav aria-label="Guide contents">
+        <strong>Start here</strong>
+        <a href="#install">Installation</a>
+        <a href="#studio">Your first album</a>
+        <a href="#importing">Folders and phones</a>
+        <strong>Edit a shoot</strong>
+        <a href="#review">Review and rate</a>
+        <a href="#tags">Captions and tags</a>
+        <a href="#search">Search and filters</a>
+        <a href="#downloads">People and downloads</a>
+        <a href="#places">Dates, maps and GPX</a>
+        <a href="#privacy">Privacy</a>
+        <strong>Go live</strong>
+        <a href="#themes">Themes and site details</a>
+        <a href="#publish">Preview and publish</a>
+        <strong>Look after your gallery</strong>
+        <a href="#backup">Backups and XMP</a>
+        <a href="#storage">Storage and capacity</a>
+        <a href="#updates">Updates</a>
+        <a href="#help">Troubleshooting</a>
+        <a href="#keys">Keyboard shortcuts</a>
+      </nav>
+      <p hidden role="status">No matching topics. Try another word.</p>
+      <a href="https://github.com/yeah-ac/lusil/tree/main/packages/studio">Studio reference ↗</a>
+    </div>
   </aside>
-  <article>
-    <h1>Your first gallery</h1>
-    <p class="lead">Set up Lusil on your computer, make an album in Studio and publish the gallery on your own domain.</p>
-    <section id="install">
-      <h2>Installation</h2>
-      <p>Install <a href="https://nodejs.org/">Node.js 24</a> and <a href="https://git-scm.com/">Git</a>. On <a href="https://github.com/yeah-ac/lusil-starter">Lusil Starter</a>, choose <strong>Use this template</strong> and create a private repository. Clone it and open a terminal in its folder. Install the latest Studio so the development gallery includes the Open Studio button.</p>
+  <article id="guide">
+    <h1>Studio guide</h1>
+    <p class="lead">Start with a few photos from one shoot. By the end you’ll have an album you can share and a backup of the files you want to keep.</p>
+    <p>Already set up? <a href="#studio">Make an album</a>, <a href="#publish">publish a change</a> or <a href="#help">find a fix</a>.</p>
+    <figure>
+        <a href="/studio/library.webp"><img src="/studio/library.webp" width="1440" height="880" fetchpriority="high" alt="Enlarge screenshot. The photo library with snow.jpg selected and its inspector on the right"></a>
+        <figcaption>Select a photograph to see its tags, caption and location. Open any screenshot in this guide for a closer look.</figcaption>
+    </figure>
+    <section id="install" tabindex="-1">
+      <h2>Set up your gallery</h2>
+      <p>You’ll need <a href="https://nodejs.org/">Node.js 24</a>, <a href="https://git-scm.com/">Git</a> and a GitHub account. If you already have a Lusil gallery, open its folder and skip to <a href="#updates">updating Studio</a>.</p>
+      <ol>
+        <li>On <a href="https://github.com/yeah-ac/lusil-starter">Lusil Starter</a>, choose <strong>Use this template</strong> and create a private repository. Call it <code>my-gallery</code> if you’d like to follow along.</li>
+        <li>Clone your copy with GitHub Desktop or Git. Open a terminal in the folder that contains <code>package.json</code>. Run each command in turn.</li>
+      </ol>
       <pre><code>npm install --save-exact @lusil/studio@latest
 npm run setup
 npm run dev</code></pre>
-      <p>During setup, enter the gallery name, date locale and public HTTPS address. You can change them later in <code>site.config.mjs</code>.</p>
+      <p>When setup asks for your public address, you can leave it blank. Leave coordinates off for now. Save your answers, then start the development server with the last command.</p>
+      <p>Open the gallery address Astro prints in the terminal. Click <strong>Open Studio</strong> in the header. Keep the terminal running while you work. The gallery and Studio open in separate tabs, so you can switch between editing and checking the result.</p>
+      <p>On the first visit, choose <strong>Not now</strong> to skip the <a href="#downloads">optional downloads</a>. You can finish your first album without them.</p>
     </section>
-    <section id="studio">
-      <h2>Your first album</h2>
-      <p><code>npm run dev</code> starts the gallery and Studio together. Open the gallery address printed in the terminal and click <strong>Open Studio ↗</strong>. On first launch, choose <strong>Not now</strong> to skip the optional downloads. You can return to them in Settings → Downloads.</p>
-      <p>Drag a JPEG into Studio. Choose <strong>New album</strong>, keep the suggested ID and click <strong>Add to…</strong>. Select the album in the sidebar and click the pencil beside its name. Type a title and press <kbd>Enter</kbd> to give the album a public page.</p>
-      <p>Select the photograph and press <kbd>P</kbd> to feature it on the home page. Press <kbd>U</kbd> to clear the flag. Captioned photos and photos rated four stars or more can still appear there.</p>
-      <p>Open <strong>Settings → Site theme</strong>. Try <strong>Preview on site</strong> before choosing <strong>Use this theme</strong>. Check the gallery at phone width too.</p>
+    <section id="studio" tabindex="-1">
+      <h2>Make an album</h2>
+      <p>Pick a handful of photographs you’d be happy to share. We’ll use six landscapes from <a href="https://demo.lusil.yeah.ac/">Field Notes</a>. You can follow the same steps with just one JPEG.</p>
+      <ol>
+        <li>Drag the files into Studio or click <strong>Add photos</strong>. Choose <strong>New album</strong>. Keep the suggested ID or type something short like <code>field-notes</code>. Use letters, numbers, underscores or hyphens.</li>
+        <li>Click <strong>Add to</strong> followed by the album ID you chose. When the thumbnails appear, select the album in the sidebar.</li>
+        <li>Click the pencil next to the album name. Type a title such as <em>Field Notes</em> and press <kbd>Enter</kbd>. The title gives a non-empty album its own public page.</li>
+      </ol>
       <figure>
-        <a href="/studio.png"><img src="/studio.png" width="1280" height="850" loading="lazy" alt="Enlarge Studio’s Site theme settings showing Original, Gallery wall, Ambient and Logbook"></a>
-        <figcaption>Studio · Site theme with the <a href="https://demo.lusil.yeah.ac/">Field Notes photographs</a></figcaption>
+        <a href="/studio/import.webp"><img src="/studio/import.webp" width="760" height="304" loading="lazy" alt="Enlarge screenshot. Six photographs ready to import into field-notes"></a>
+        <figcaption>Next time, choose Existing album to add to the same set.</figcaption>
+      </figure>
+      <p>Click a frame to open its inspector. Give it a caption, then press <kbd>P</kbd> outside the text field. Switch to the gallery tab and refresh. Your pick should appear on the home page.</p>
+    </section>
+    <section id="importing" tabindex="-1">
+      <h2>Bring in the next shoot</h2>
+      <p>For a memory card, use the folder button beside <strong>Add photos</strong>. Studio skips exact duplicates. If two different shots share a filename, check the import summary before you clear the card.</p>
+      <h3>Watch a folder</h3>
+      <p>Open <strong>Settings → Importing</strong>. Paste the full path of a folder on your computer. Choose an album or <strong>New album per batch</strong>. Start with <strong>Leave files</strong>. Tick <strong>Include existing photos</strong> only if you want Studio to collect what’s already there. Click <strong>Add folder</strong>, then drop in one test photo.</p>
+      <figure>
+        <a href="/studio/importing.webp"><img src="/studio/importing.webp" width="836" height="296" loading="lazy" alt="Enlarge screenshot. Watch folder options and phone upload switch"></a>
+        <figcaption>Move to “Imported” moves files after import. Try it on copies first.</figcaption>
+      </figure>
+      <h3>Send photos from your phone</h3>
+      <p>Connect both devices to the same trusted Wi-Fi. Under <strong>Phone upload</strong>, click <strong>Turn on</strong> and scan the QR code with your phone. Choose the files, wait for the transfer and turn the service off when you’re done. This opens a separate listener on your network. Keep the editor itself on your computer.</p>
+    </section>
+    <section id="review" tabindex="-1">
+      <h2>Choose the frames to show</h2>
+      <p>Open an album and press <kbd>R</kbd>. Use the arrow keys to compare neighbouring frames. With <strong>Auto-advance</strong> on, a decision moves you to the next shot. Turn it off if you want to linger.</p>
+      <figure>
+        <a href="/studio/review.webp"><img src="/studio/review.webp" width="1440" height="880" loading="lazy" alt="Enlarge screenshot. Full-screen Review with pick, reject, stars and auto-advance"></a>
+        <figcaption>Use P to pick a frame, X to reject it and U to clear the flag.</figcaption>
+      </figure>
+      <p>Press <kbd>1</kbd> through <kbd>5</kbd> to give a star rating. Press <kbd>0</kbd> to remove it. Picks and photos rated four stars or higher appear first on the starter home page. Captioned photos can appear too. Clearing a pick doesn’t make a photo private.</p>
+      <h3>Hide, reject or discard?</h3>
+      <p>Use <strong>Hide</strong> to leave a photograph out of the public gallery while keeping it in Studio. Rejects also stay out of the starter build. <strong>Discard</strong> moves the original into a hidden <code>.discarded</code> folder. Read the confirmation carefully. If the photo was already online, publish the change and check the old link.</p>
+      <p>For a burst, open <strong>Similar shots</strong> after installing Photo similarity. Compare the group before choosing a keeper. The keep-one action rejects the others.</p>
+    </section>
+    <section id="tags" tabindex="-1">
+      <h2>Help people find a photograph</h2>
+      <p>Select a photo and press <kbd>C</kbd>. Write the detail you’d want to remember in a year. “The last ferry left just after the rain stopped” tells you more than “lake”. Click outside the field to save.</p>
+      <p>Press <kbd>T</kbd>, type <em>water</em> and press <kbd>Enter</kbd>. Add <em>mountains</em> too. Open the public preview and follow the water link to see which pictures it brings together.</p>
+      <figure>
+        <a href="/studio/details.webp"><img src="/studio/details.webp" width="383" height="696" loading="lazy" alt="Enlarge screenshot. Tags, caption and location editor in Studio"></a>
+        <figcaption>A credit in a caption travels with the photograph. Check names before publishing.</figcaption>
+      </figure>
+      <h3>Edit a selection</h3>
+      <p>Shift-click the last photo in a run to select the whole stretch. Add a tag once to apply it to the selection. Check the count before applying a caption to several frames. If you see a tag on only some shots, you can add it to the rest.</p>
+      <p>Studio suggests tags from pictures taken nearby or on the same day. Use the numbered keys to accept suggestions.</p>
+      <h3>Save a set of tags</h3>
+      <p>In <strong>Tags → Tag presets</strong>, enter a name, choose tags and click <strong>Save preset</strong>. Select a photo and click the preset in the inspector to apply the whole set.</p>
+      <p>To merge two spellings, rename one tag to match the other in <strong>Tags</strong> and confirm <strong>Merge tags</strong>. Check the affected photos before deleting a tag.</p>
+    </section>
+    <section id="search" tabindex="-1">
+      <h2>Find a picture again</h2>
+      <p>Press <kbd>/</kbd> and enter a word from a caption or tag. Try <strong>No tags</strong> to find unfinished work or <strong>Not published</strong> to see what’s waiting. Clear the search and return to <strong>All photos</strong> if a frame seems to be missing. Check the selected album and filters too.</p>
+      <p>After installing Image understanding, try <strong>Describe</strong> with a phrase like “snow above a blue lake”. It looks at the pictures themselves. <strong>From the image</strong> uses the same download to suggest tags.</p>
+    </section>
+    <section id="downloads" tabindex="-1">
+      <h2>Choose what to download</h2>
+      <p>Open <strong>Settings → Downloads</strong>. Start with the one feature you’ll use today. Studio starts processing the library after the download finishes. A large collection can take a while.</p>
+      <figure>
+        <a href="/studio/downloads.webp"><img src="/studio/downloads.webp" width="836" height="331" loading="lazy" alt="Enlarge screenshot. The four optional downloads with their sizes and features"></a>
+        <figcaption>You can come back here whenever you need another feature.</figcaption>
+      </figure>
+      <h3>Put a name to a face</h3>
+      <p>Install <strong>Face recognition</strong> and open <strong>People</strong>. Start with a clear face in an unnamed group. Give it a name, check the proposed matches and mark mistakes as the wrong person. Choose a cover photo that makes the person easy to recognise.</p>
+      <p>Face data and annotations stay local by default. Names you put in tags or captions can appear on the site. Ask before identifying someone publicly.</p>
+      <h3>Check progress</h3>
+      <p><strong>Settings → Faces &amp; similarity</strong> shows the face scan and similarity index. <strong>Search &amp; places</strong> shows the description index and place data. Download <strong>Place names</strong> for town and country tag suggestions from GPS coordinates.</p>
+    </section>
+    <section id="places" tabindex="-1">
+      <h2>Put a shoot on the map</h2>
+      <p>If a timestamp looks wrong, select the frame and choose <strong>Change date</strong> or <strong>Set date</strong>. For a camera left an hour ahead, select the affected photos and enter <code>-1</code> under <strong>Shift times by</strong> in Dates. Apply the change and check a frame you can date confidently.</p>
+      <h3>Place a photo</h3>
+      <p>Press <kbd>L</kbd> to search for a place. Check the pin before saving. For a set taken in one spot, open <strong>Map</strong> and drag the photos from the strip onto the map. Where available, use nearby shots in time to fill gaps. Map tiles and place searches can contact external services.</p>
+      <h3>Match a GPS track</h3>
+      <p>Select several photos from the walk and choose <strong>GPX…</strong> in the inspector. Load the track from your phone or watch. Compare Studio’s suggested camera offset with a known stop. Check how many frames match and whether existing locations will be replaced before applying the results.</p>
+    </section>
+    <section id="privacy" tabindex="-1">
+      <h2>Keep private places off the map</h2>
+      <p>Leave <code>showLocations</code> set to <code>false</code> in <code>site.config.mjs</code> if you don’t want to share coordinates. If you do share them, make a zone for home and any other sensitive places first.</p>
+      <ol>
+        <li>In <strong>Settings → Privacy</strong>, click the map to set the centre. Give the zone a name and a radius in kilometres.</li>
+        <li>Choose <strong>Hide location</strong> or <strong>Round to 1 km</strong>. Click <strong>Add zone</strong>. Rounding still gives visitors an approximate location.</li>
+        <li>Review <strong>Remove GPS</strong> for published images. Click <strong>Check</strong> beside Published photos. Resolve any warnings and check the rebuilt gallery.</li>
+      </ol>
+      <figure>
+        <a href="/studio/privacy.webp"><img src="/studio/privacy.webp" width="836" height="553" loading="lazy" alt="Enlarge screenshot. Privacy zone radius, location options and GPS checks"></a>
+        <figcaption>A zone won’t remove a street name from a caption. Read the text too.</figcaption>
       </figure>
     </section>
-    <section id="privacy">
-      <h2>Privacy</h2>
-      <p>Setup defaults to hiding coordinates. Before publishing, check the map, captions and names. Face annotations stay local by default, but names written into photo metadata can appear on the site.</p>
-      <p>Keep Studio on your computer because it has no login. Keep the repository private too. Its metadata can include edits to hidden photos. Back up your originals separately.</p>
+    <section id="themes" tabindex="-1">
+      <h2>See your photographs in a theme</h2>
+      <p>Under <strong>Settings → Site theme</strong>, choose <strong>Preview on site</strong>. Look at a portrait, a wide landscape and a long caption. Check them at phone width. Return to Studio and click <strong>Use this theme</strong> when you’re happy.</p>
+      <figure>
+        <a href="/studio/looks.webp"><img src="/studio/looks.webp" width="650" height="705" loading="lazy" alt="Enlarge screenshot. Original, Gallery wall, Ambient and Logbook theme previews"></a>
+        <figcaption>Field Notes uses Original. The other previews use the very same photographs.</figcaption>
+      </figure>
+      <p>Edit <code>site.config.mjs</code> to change your name, About text, date locale or public address. Change these fields inside the existing settings object. Keep the rest of the file.</p>
+      <pre><code>name: 'Field Notes',
+url: 'https://photos.example.com',
+locale: 'en-GB',
+showLocations: false,</code></pre>
+      <p>Use your own HTTPS address without a trailing slash. Restart the development server after editing the config. In the Astro toolbar, open <strong>Lusil Studio</strong> to jump from a photo or tag back to the editor.</p>
     </section>
-    <section id="publish">
-      <h2>Publishing</h2>
-      <p>Build the site and open the preview address printed in the terminal. Check the album and individual photo pages.</p>
+    <section id="publish" tabindex="-1">
+      <h2>Publish your first gallery</h2>
+      <h3>Check the build locally</h3>
+      <p>Save your edits. In a terminal at the root of your gallery, run the build first. If it finishes successfully, start the preview.</p>
       <pre><code>npm run build
 npm run preview</code></pre>
-      <p>Upload only the contents of <code>dist/</code> to a static host. For automatic deployments, push your changes to your private repository and connect it to your host.</p>
-      <dl><dt>Node.js</dt><dd>24</dd><dt>Build command</dt><dd><code>npm run build</code></dd><dt>Output folder</dt><dd><code>dist</code></dd></dl>
-      <p>Once the preview looks right, add the domain in your host’s settings and check that it matches the address in <code>site.config.mjs</code>.</p>
+      <p>Open the printed address. Follow an album link, a tag and an individual photo. Check the captions and locations. <strong>Open Studio</strong> disappears in this preview because visitors only get the static site. Press <kbd>Ctrl</kbd> + <kbd>C</kbd> in the terminal to stop it.</p>
+      <h3>Choose a host</h3>
+      <p>For a manual deployment, upload only the contents of <code>dist/</code>. The build can include visible local photos that you haven’t committed yet. Check the entire preview before uploading.</p>
+      <p>For automatic deployments, connect your private gallery repository to a static host. Use the gallery repository root, Node.js 24, build command <code>npm run build</code> and output folder <code>dist</code>. Add your domain in the host’s dashboard and check that it matches your config.</p>
+      <h3>Send the changes</h3>
+      <p>Commit your setup files separately with Git, including <code>site.config.mjs</code>, <code>package.json</code> and <code>package-lock.json</code>. Studio’s Publish dialog handles the photos and gallery data. Keep originals, secrets and local settings out of Git.</p>
+      <ol>
+        <li>In Studio, click <strong>Publish</strong>. Expand the album and check the thumbnails. New hidden, rejected or conflicting files are left unchecked by default.</li>
+        <li>Review warnings and write a short message such as “Add six photographs from the lake”. With a remote branch configured, leave <strong>Push</strong> on and click <strong>Commit and push</strong>.</li>
+        <li>Wait for the host’s build to finish. Open your own domain in a private window and check one of the new photos.</li>
+      </ol>
+      <figure>
+        <a href="/studio/publish.webp"><img src="/studio/publish.webp" width="760" height="350" loading="lazy" alt="Enlarge screenshot. Publish dialog with six new photos selected and the push option checked"></a>
+        <figcaption>Commit saves a version on this computer. Push sends it to your remote repository.</figcaption>
+      </figure>
+      <p>If you see <strong>No upstream branch</strong>, Studio can only commit locally. Connect the branch to your remote in your Git client and push it. If a push fails after a commit, read the message and retry the push after fixing the problem. You don’t need to import the photos again.</p>
+      <figure>
+        <a href="/studio/finished.webp"><img src="/studio/finished.webp" width="1080" height="780" loading="lazy" alt="Enlarge screenshot. Field Notes gallery as visitors see it"></a>
+        <figcaption>Follow the water tag in the demo to see how a visitor can explore a set.</figcaption>
+      </figure>
     </section>
-    <section id="updates">
-      <h2>Updates</h2>
-      <p>Commit your work and back up your originals before updating Studio.</p>
+    <section id="backup" tabindex="-1">
+      <h2>Keep a second copy</h2>
+      <p>Your website contains web copies. If you lose the originals, cloning the gallery repository won’t bring them back.</p>
+      <ol>
+        <li>Open <strong>Settings → Backup</strong>. Choose a private folder on another drive or in a synced location. Decide whether to include gallery edits and tags. These can contain names and face labels.</li>
+        <li>Click <strong>Save destination</strong>, then <strong>Back up now</strong>. Check the backup log and open a copied original from the destination.</li>
+        <li>Run another backup after a shoot or a round of edits. Folder backups copy new and changed files and keep earlier files you’ve removed from the gallery.</li>
+      </ol>
+      <figure>
+        <a href="/studio/backup.webp"><img src="/studio/backup.webp" width="836" height="530" loading="lazy" alt="Enlarge screenshot. Backup folder and the option to include gallery edits and tags"></a>
+        <figcaption>Saving a destination and running the backup are separate steps.</figcaption>
+      </figure>
+      <p>Under <strong>Use photo details in other apps (XMP)</strong>, choose whether to update a separate <code>.xmp</code> file beside each original as you edit. You can also write sidecars for the whole library. They can contain names and GPS data. Folder backups include them even if you leave gallery edits unchecked.</p>
+      <p>If you already use a backup tool, <strong>Command (advanced)</strong> lets Studio run your own command. Test it on a small copy first and check the destination.</p>
+    </section>
+    <section id="storage" tabindex="-1">
+      <h2>Know when you’re running out of space</h2>
+      <p>Open <strong>Settings → Storage</strong> after a big import. Compare the originals, web images and Git history. One frame can produce several sizes, formats and a page. The remaining photo count is an estimate based on your project limits. Check your host’s actual allowance.</p>
+      <h3>Using a separate image bucket</h3>
+      <p>Most galleries can leave images in Git. For a gallery configured with <code>imageBaseUrl</code>, the starter uses the AWS CLI and <code>LUSIL_S3_URI</code> to upload images. Set <code>LUSIL_S3_ENDPOINT</code> for a custom endpoint. Keep credentials outside the repository.</p>
+      <p><strong>Publish to storage and commit</strong> uploads files even with Git push off. Removing a picture from the catalogue can leave a copy in the bucket. Check the object and any cached copies separately if you need to withdraw a picture.</p>
+    </section>
+    <section id="updates" tabindex="-1">
+      <h2>Update Studio in place</h2>
+      <p>Back up your originals and commit your work. Stop the development server. From the existing gallery folder, run these commands.</p>
       <pre><code>npm install --save-exact @lusil/studio@latest
 npm run build
 npm run preview</code></pre>
-      <p>The <code>@lusil/studio</code> package supplies Studio and the development toolbar. Updating it leaves your layout and configuration in place. Check your gallery before pushing. For layout changes, review the <a href="https://github.com/yeah-ac/lusil-starter">starter repository</a> separately.</p>
-      <a href="#top">Back to top ↑</a>
+      <p>Check the preview, then restart <code>npm run dev</code> and open Studio. Commit the changes to your package and lock files. Your layout and settings stay in place. You don’t need another copy of the starter.</p>
     </section>
+    <section id="help" tabindex="-1">
+      <h2>When something looks wrong</h2>
+      <h3>I can’t find Open Studio</h3>
+      <p>Use <code>npm run dev</code> and the address printed by Astro. The button won’t appear on your public site. Studio usually starts on port 4322 but can choose another one. To start the editor separately, run <code>npm run admin</code> in your gallery folder.</p>
+      <h3>My album is missing</h3>
+      <p>Check that it has a title and at least one visible photo. If a photo is missing from the home page, open All and check its pick, rating and caption. Look in <strong>Needs attention</strong> for processing errors, name clashes or files waiting to be processed.</p>
+      <h3>I edited the wrong picture</h3>
+      <p>Use <strong>Undo</strong> on the change notification or press <kbd>⌘</kbd> + <kbd>Z</kbd> on Mac or <kbd>Ctrl</kbd> + <kbd>Z</kbd> on Windows. Check the result before publishing. If a change is already live, publish the correction too.</p>
+      <h3>My changes are still missing online</h3>
+      <p>Check the commit and push result in Publish, then check the host’s deployment log and production branch. <strong>Settings → Project</strong> shows the originals folder, pipeline and site address. Make sure you’re editing the right gallery.</p>
+    </section>
+    <section id="keys" tabindex="-1">
+      <h2>Keep your hands on the keyboard</h2>
+      <p>Press <kbd>?</kbd> in Studio for the shortcut list. Use <kbd>⌘</kbd> on Mac and <kbd>Ctrl</kbd> on Windows for the shortcuts below.</p>
+      <dl>
+        <dt>Arrows</dt><dd>Move between frames. Hold Shift to extend the selection.</dd>
+        <dt>⌘ / Ctrl + A</dt><dd>Select all visible frames.</dd>
+        <dt>Esc / Space</dt><dd>Clear the selection / view large.</dd>
+        <dt>T / C / L</dt><dd>Add tags, edit a caption or search for a location.</dd>
+        <dt>P / X / U</dt><dd>Pick, reject or clear the flag.</dd>
+        <dt>R</dt><dd>Open Review. Use 0–5 there to set stars.</dd>
+        <dt>1–9</dt><dd>Accept a numbered tag suggestion in the library.</dd>
+        <dt>⌘ / Ctrl + Shift + C</dt><dd>Copy tags, caption and location.</dd>
+        <dt>⌘ / Ctrl + Shift + V</dt><dd>Paste those details onto the selection.</dd>
+        <dt>/</dt><dd>Search the library.</dd>
+        <dt>⌘ / Ctrl + Z</dt><dd>Undo the last change.</dd>
+      </dl>
+    </section>
+    <p><a href="#top">Back to top ↑</a></p>
   </article>
 </main>
+<script src="/docs/guide.js" defer></script>
 <footer><a href="https://yeah.ac">Lusil by yeah.ac</a><a href="https://github.com/yeah-ac/lusil/blob/main/LICENSE">MIT licence</a></footer>
 </body></html>
