@@ -20,6 +20,21 @@ After Studio is available, run `npm run verify` and generate a clean gallery wit
 
 ## Hosting
 
-Use two separate static hosting projects linked to `yeah-ac/lusil` on main. The product project uses `node scripts/site.mjs` and output `dist/site`. The demo project uses `npm ci --prefix starter && node starter/tools/demo.mjs --export` and output `starter/dist-demo`. Use Node 24. Never publish the repository root or the package output directory.
+Use branch `main` and Node 24. Leave the root directory blank for both projects. Keep the product site and demo on separate deployments.
 
-Connect `lusil.yeah.ac` to the product project and `demo.lusil.yeah.ac` to the demo project. Use the DNS targets supplied by the host. Check that the certificate covers the nested demo hostname. Verify HTTPS, /docs/, the demo photo credits and the 404 response before announcing the release. The demo and landing page load photography from Unsplash.
+### Product website (Pages)
+
+Build with `node scripts/site.mjs`, output `dist/site`. The same deployment serves /docs/.
+
+### Field Notes demo (Workers Builds)
+
+- Build command: `npm ci --prefix starter && node starter/tools/demo.mjs --export`
+- Deploy command: `npm run deploy:demo -- --name YOUR_DEMO_WORKER`. Replace the placeholder with the name shown on the demo Worker, not its domain.
+- Build watch paths: leave the include default `*` or use `starter/*`, `packages/studio/*`, `package.json` and `wrangler.demo.jsonc`. These match files in Git. Never put the generated output folder here.
+- If preview builds are enabled, give their upload command the same config and Worker name: `starter/node_modules/.bin/wrangler versions upload --config wrangler.demo.jsonc --name YOUR_DEMO_WORKER`.
+
+The deploy script uses the Wrangler installed during the build. Its explicit config serves only `starter/dist-demo`. For a local check, run the build first, then append `--dry-run` to the deploy command. If the demo is a Pages project instead, use the same build command and set the output directory to `starter/dist-demo`. There is no separate deploy command on Pages.
+
+Deploy the latest commit after changing the settings. Check the demo Worker URL first. Its title should be Field Notes and /search-index.json should contain six photos. If that works but the custom domain shows Lusil Studio, check the domain association, DNS target and any redirect rules. Never publish the repository root or package output.
+
+Connect `lusil.yeah.ac` to the product project and `demo.lusil.yeah.ac` to the demo project. Use the DNS targets supplied by the host. Check that the certificate covers the nested demo hostname. Verify HTTPS, /docs/, the demo photo credits and the 404 response before announcing the release. The demo loads photos from Unsplash. The product site serves local screenshots.

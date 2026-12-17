@@ -1,0 +1,9 @@
+{
+  // Supply the existing demo Worker's name with --name at deploy time.
+  "compatibility_date": "2025-04-01",
+  "assets": {
+    "directory": "./starter/dist-demo",
+    "html_handling": "force-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}
