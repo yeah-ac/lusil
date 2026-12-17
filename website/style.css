@@ -14,13 +14,6 @@ body {
   background:#f6f5f2;
   font:400 16px/1.65 Franklin,sans-serif;
 }
-.gallery {
-  --line:#40384f;
-  --accent:#93c2ff;
-  --soft:#bbb0d3;
-  color:#f5f1ff;
-  background:#1a1628;
-}
 a { color:inherit; text-underline-offset:.24em }
 a:hover, a[aria-current], article a, .start { color:var(--accent) }
 :focus-visible { outline:2px solid var(--accent); outline-offset:4px }
@@ -36,27 +29,29 @@ footer { border-top:1px solid var(--line); color:var(--soft) }
 header a, footer a, aside a { text-decoration:none }
 .word { font:36px/1.1 Caslon,serif; letter-spacing:-.065em }
 h1,h2 { margin:0; font:400 clamp(32px,3.8vw,56px)/1.14 Caslon,serif; letter-spacing:-.045em }
-.intro {
-  display:grid;
-  grid-template-columns:1.55fr 1fr;
-  gap:6vw;
-  align-items:center;
-  margin:clamp(24px,2.4vw,38px) 0;
-}
-.intro em { display:block; color:#c8bbea }
-.intro p { margin:0 0 12px; max-width:42ch; color:#ded9eb }
-.viewer { display:grid; grid-template-columns:minmax(0,1fr) 12%; gap:1.4vw; align-items:start }
 figure { margin:0 }
-img { display:block; width:100%; height:100%; object-fit:cover; background:#302940 }
-figure img { height:auto; aspect-ratio:3/2 }
-figcaption { margin-top:14px; justify-content:start; font:14px/1.5 Courier,monospace }
-figcaption span, figcaption a { color:var(--soft) }
-figcaption a { margin-left:auto; text-align:right }
-.strip:not([hidden]) { display:grid; align-content:start; grid-template-columns:minmax(0,1fr); gap:min(1vw,14px) }
-button { min-width:0; width:100%; padding:0; border:none; background:none; cursor:pointer; aspect-ratio:3/2; opacity:.62 }
-button:hover, button:focus-visible, button[aria-pressed=true] { opacity:1 }
-button[aria-pressed=true]:not(:focus-visible) { outline:2px solid #c8bbea; outline-offset:3px }
-.demo { margin:36px 0 56px }
+img { display:block; width:100%; height:auto }
+figcaption { margin-top:14px; color:var(--soft); font:14px/1.5 Courier,monospace }
+.product { max-width:1376px }
+.intro, .actions, .closing { display:flex; align-items:center; justify-content:space-between; gap:24px }
+.intro { margin:clamp(28px,3vw,48px) 0 }
+.intro h1 { font-size:clamp(42px,4.6vw,64px) }
+.intro em, .step a { color:var(--accent) }
+.intro p { margin:14px 0 0; line-height:1.55; font-size:clamp(16px,1.35vw,19px) }
+.actions, .closing { font-size:15px }
+.start { display:inline-block; padding:11px 20px; border-radius:7px; color:white; background:var(--accent); text-decoration:none; font-weight:600 }
+.start:hover { color:white; background:#18488f }
+.screen { display:block; cursor:zoom-in }
+.screen img { border-radius:10px; box-shadow:0 0 0 1px var(--line),0 8px 26px rgb(29 28 26 / 8%) }
+.product figure { margin-bottom:clamp(36px,5vw,80px) }
+.step { display:grid; grid-template-columns: minmax(0, .85fr) minmax(0,1.5fr); align-items:center; gap:7vw; border-top:1px solid var(--line); padding:clamp(44px,6vw,88px) 0 }
+.step p { margin:16px 0 0; max-width:46ch }
+.step .screen { width:100%; max-width:760px; justify-self:center }
+.number { display:block; margin-bottom:18px; font:15px/1.2 Courier,monospace; color:var(--accent) }
+#edit .screen { max-width:330px }
+#themes .screen { max-width:530px }
+.closing { border-top:1px solid var(--line); padding:36px 0 }
+.closing p { font:26px/1.35 Caslon,serif; margin:0 }
 .guide { max-width:1040px; margin:clamp(42px,6vw,96px) auto }
 .manual .guide { display:grid; grid-template-columns:224px minmax(0,680px); gap:7vw }
 aside { position:sticky; top:36px; align-self:start; font-size:14px; color:var(--soft) }
@@ -70,9 +65,6 @@ code { font: .9em/1.7 Menlo,monospace; overflow-wrap:anywhere }
 pre { background:white; border:1px solid var(--line); padding:16px 20px; border-radius:8px; white-space:pre-wrap }
 dl { display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:14px }
 dd { margin:0 }
-.gallery { max-width:clamp(980px, 123svh, 1536px) }
-.strip button:focus-visible { outline:3px solid white; outline-offset:2px }
-.strip button { overflow:hidden }
 .manual figure { margin-top:24px }
 .manual figure img { border:1px solid var(--line); border-radius:8px }
 .manual figcaption { display:block; color:var(--soft) }
@@ -82,18 +74,20 @@ kbd { background:white; border:1px solid var(--line); padding:2px 6px; border-ra
 aside nav a { padding:5px 10px; margin-inline:-10px; border-radius:6px }
 aside nav a:is(:hover,:focus-visible) { background:#e4edfc }
 @media(max-width:800px) {
-  .manual .guide,.intro,.viewer { grid-template-columns:minmax(0,1fr); gap:20px }
+  .manual .guide,.step { grid-template-columns:minmax(0,1fr); gap:20px }
+  .intro,.closing { flex-direction:column; align-items:start }
+  .step { gap:28px }
+  .step p { max-width:60ch }
+  .product footer { flex-wrap:wrap }
   aside { position:static; margin-bottom:12px }
   aside nav { display:flex; flex-wrap:wrap; gap:8px 18px }
-  .strip:not([hidden]) { grid-template-columns:repeat(6,minmax(0,1fr)); gap:10px }
   figcaption { flex-wrap:wrap; gap:4px 12px; font-size:12px }
   header,footer { font-size:13px }
   .word { font-size:30px }
-  .intro p { max-width:none }
-  .intro h1 { font-size:clamp(26px,7vw,40px) }
-  .strip button { min-height:32px }
   aside nav a { margin:0; padding:4px 0 }
   aside nav { gap:6px 16px }
   pre { padding:12px }
   header nav { gap:12px }
 }
+details { margin-bottom:28px; color:var(--soft); font-size:14px }
+summary { cursor:pointer; width:fit-content }

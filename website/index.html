@@ -1,16 +1,16 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lusil — A home for your photography</title>
+<title>Lusil Studio — Curate and publish a photography gallery</title>
 <meta name="description" content="Curate your photographs locally and publish a fast, personal gallery on your own domain. Open source and MIT licensed.">
 <link rel="canonical" href="https://lusil.yeah.ac/"><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css">
-<meta property="og:title" content="Lusil — A home for your photography."><meta property="og:type" content="website">
+<meta property="og:title" content="Lusil Studio — Curate and publish a photography gallery"><meta property="og:type" content="website">
 <meta property="og:url" content="https://lusil.yeah.ac/"><meta property="og:description" content="Curate photographs locally in Lusil Studio and publish a static site on your own domain.">
-<meta property="og:image" content="https://images.unsplash.com/photo-1632335479115-1e3db2cdd262?fit=crop&amp;w=1200&amp;h=630&amp;fm=jpg">
-<meta property="og:image:alt" content="Snow above the lake by Philip Ho on Unsplash">
+<meta property="og:image" content="https://lusil.yeah.ac/studio/library.webp">
+<meta property="og:image:alt" content="Lusil Studio showing the Field Notes library and photo inspector">
 <meta name="twitter:card" content="summary_large_image">
 </head>
-<body class="gallery">
+<body class="product">
 <header>
   <a class="word" href="/">Lusil</a>
   <nav aria-label="Main">
@@ -20,61 +20,93 @@
   </nav>
 </header>
 <main>
-  <section class="intro">
-    <h1>Your photographs, <em>on your own domain.</em></h1>
-    <div><p>Group photographs into albums, write captions and choose a theme in Lusil Studio. Publish a static gallery from your computer.</p>
-    <a class="start" href="/docs/">Start a gallery →</a></div>
-  </section>
-  <section class="viewer" aria-label="Field Notes sample photographs">
-    <div aria-live="polite">
-      <figure id="frame-0">
-        <img src="https://images.unsplash.com/photo-1632335479115-1e3db2cdd262?fit=crop&amp;auto=format&amp;w=1800&amp;h=1200"
-             srcset="https://images.unsplash.com/photo-1632335479115-1e3db2cdd262?fit=crop&amp;auto=format&amp;w=600&amp;h=400 600w, https://images.unsplash.com/photo-1632335479115-1e3db2cdd262?fit=crop&amp;auto=format&amp;w=1050&amp;h=700 1050w, https://images.unsplash.com/photo-1632335479115-1e3db2cdd262?fit=crop&amp;auto=format&amp;w=1800&amp;h=1200 1800w"
-             sizes="(max-width:800px) 90vw, min(78vw, 1180px)" alt="Snow above the lake" width="1800" height="1200" fetchpriority="high">
-        <figcaption><span>01 / 06</span> Snow above the lake <a href="https://unsplash.com/photos/2HFe1VFPlyQ">Philip Ho · Unsplash ↗</a></figcaption>
-      </figure>
-      <figure id="frame-1" hidden>
-        <img src="https://images.unsplash.com/photo-1770380683226-1a72998f01f4?fit=crop&amp;auto=format&amp;w=1800&amp;h=1200"
-             srcset="https://images.unsplash.com/photo-1770380683226-1a72998f01f4?fit=crop&amp;auto=format&amp;w=600&amp;h=400 600w, https://images.unsplash.com/photo-1770380683226-1a72998f01f4?fit=crop&amp;auto=format&amp;w=1050&amp;h=700 1050w, https://images.unsplash.com/photo-1770380683226-1a72998f01f4?fit=crop&amp;auto=format&amp;w=1800&amp;h=1200 1800w"
-             sizes="(max-width:800px) 90vw, min(78vw, 1180px)" alt="Pines on rolling hills" width="1800" height="1200" loading="lazy">
-        <figcaption><span>02 / 06</span> Pines on rolling hills <a href="https://unsplash.com/photos/5EZC6WCaxnI">Sergei Gussev · Unsplash ↗</a></figcaption>
-      </figure>
-      <figure id="frame-2" hidden>
-        <img src="https://images.unsplash.com/photo-1622298522852-1433fa950fe8?fit=crop&amp;auto=format&amp;w=1800&amp;h=1200"
-             srcset="https://images.unsplash.com/photo-1622298522852-1433fa950fe8?fit=crop&amp;auto=format&amp;w=600&amp;h=400 600w, https://images.unsplash.com/photo-1622298522852-1433fa950fe8?fit=crop&amp;auto=format&amp;w=1050&amp;h=700 1050w, https://images.unsplash.com/photo-1622298522852-1433fa950fe8?fit=crop&amp;auto=format&amp;w=1800&amp;h=1200 1800w"
-             sizes="(max-width:800px) 90vw, min(78vw, 1180px)" alt="Lakeside meadow" width="1800" height="1200" loading="lazy">
-        <figcaption><span>03 / 06</span> Lakeside meadow <a href="https://unsplash.com/photos/1RGXbyZJkqo">Neil Xia · Unsplash ↗</a></figcaption>
-      </figure>
-      <figure id="frame-3" hidden>
-        <img src="https://images.unsplash.com/photo-1652673014312-db623059baec?fit=crop&amp;auto=format&amp;w=1800&amp;h=1200"
-             srcset="https://images.unsplash.com/photo-1652673014312-db623059baec?fit=crop&amp;auto=format&amp;w=600&amp;h=400 600w, https://images.unsplash.com/photo-1652673014312-db623059baec?fit=crop&amp;auto=format&amp;w=1050&amp;h=700 1050w, https://images.unsplash.com/photo-1652673014312-db623059baec?fit=crop&amp;auto=format&amp;w=1800&amp;h=1200 1800w"
-             sizes="(max-width:800px) 90vw, min(78vw, 1180px)" alt="Clouds over the lake" width="1800" height="1200" loading="lazy">
-        <figcaption><span>04 / 06</span> Clouds over the lake <a href="https://unsplash.com/photos/Mu3AITJoswM">Geoffrey Meyer · Unsplash ↗</a></figcaption>
-      </figure>
-      <figure id="frame-4" hidden>
-        <img src="https://images.unsplash.com/photo-1641282359484-d95b6590a6a2?fit=crop&amp;auto=format&amp;w=1800&amp;h=1200"
-             srcset="https://images.unsplash.com/photo-1641282359484-d95b6590a6a2?fit=crop&amp;auto=format&amp;w=600&amp;h=400 600w, https://images.unsplash.com/photo-1641282359484-d95b6590a6a2?fit=crop&amp;auto=format&amp;w=1050&amp;h=700 1050w, https://images.unsplash.com/photo-1641282359484-d95b6590a6a2?fit=crop&amp;auto=format&amp;w=1800&amp;h=1200 1800w"
-             sizes="(max-width:800px) 90vw, min(78vw, 1180px)" alt="Wooded hillside" width="1800" height="1200" loading="lazy">
-        <figcaption><span>05 / 06</span> Wooded hillside <a href="https://unsplash.com/photos/A6zEkm3Xne0">Benaja Germann · Unsplash ↗</a></figcaption>
-      </figure>
-      <figure id="frame-5" hidden>
-        <img src="https://images.unsplash.com/photo-1689628918978-6fd2ea8d81c1?fit=crop&amp;auto=format&amp;w=1800&amp;h=1200"
-             srcset="https://images.unsplash.com/photo-1689628918978-6fd2ea8d81c1?fit=crop&amp;auto=format&amp;w=600&amp;h=400 600w, https://images.unsplash.com/photo-1689628918978-6fd2ea8d81c1?fit=crop&amp;auto=format&amp;w=1050&amp;h=700 1050w, https://images.unsplash.com/photo-1689628918978-6fd2ea8d81c1?fit=crop&amp;auto=format&amp;w=1800&amp;h=1200 1800w"
-             sizes="(max-width:800px) 90vw, min(78vw, 1180px)" alt="Mountain reflections" width="1800" height="1200" loading="lazy">
-        <figcaption><span>06 / 06</span> Mountain reflections <a href="https://unsplash.com/photos/qEDFQSOwo7o">Adam Davis · Unsplash ↗</a></figcaption>
-      </figure>
+  <div class="intro">
+    <div>
+      <h1>Lusil <em>Studio</em></h1>
+      <p>Curate photographs on your computer.<br>Publish a gallery on your own domain.</p>
     </div>
-    <div class="strip" role="group" aria-label="Select a photograph" hidden>
-      <button aria-label="Show Snow above the lake" aria-pressed="true" aria-controls="frame-0"><img src="https://images.unsplash.com/photo-1632335479115-1e3db2cdd262?fit=crop&amp;auto=format&amp;w=240&amp;h=160" alt=""></button>
-      <button aria-label="Show Pines on rolling hills" aria-pressed="false" aria-controls="frame-1"><img src="https://images.unsplash.com/photo-1770380683226-1a72998f01f4?fit=crop&amp;auto=format&amp;w=240&amp;h=160" alt=""></button>
-      <button aria-label="Show Lakeside meadow" aria-pressed="false" aria-controls="frame-2"><img src="https://images.unsplash.com/photo-1622298522852-1433fa950fe8?fit=crop&amp;auto=format&amp;w=240&amp;h=160" alt=""></button>
-      <button aria-label="Show Clouds over the lake" aria-pressed="false" aria-controls="frame-3"><img src="https://images.unsplash.com/photo-1652673014312-db623059baec?fit=crop&amp;auto=format&amp;w=240&amp;h=160" alt=""></button>
-      <button aria-label="Show Wooded hillside" aria-pressed="false" aria-controls="frame-4"><img src="https://images.unsplash.com/photo-1641282359484-d95b6590a6a2?fit=crop&amp;auto=format&amp;w=240&amp;h=160" alt=""></button>
-      <button aria-label="Show Mountain reflections" aria-pressed="false" aria-controls="frame-5"><img src="https://images.unsplash.com/photo-1689628918978-6fd2ea8d81c1?fit=crop&amp;auto=format&amp;w=240&amp;h=160" alt=""></button>
+    <div class="actions">
+      <a class="start" href="/docs/">Get started →</a>
+      <a href="#import">Tour Studio ↓</a>
     </div>
+  </div>
+  <figure>
+    <a class="screen" href="/studio/library.webp">
+      <img src="/studio/library.webp" width="1440" height="880" fetchpriority="high" alt="Enlarge the Studio library with six photos, a selected pick, tags and a caption">
+    </a>
+    <figcaption>Field Notes · Library and inspector <a href="/studio/library.webp">View full size</a></figcaption>
+  </figure>
+  <section id="import" class="step">
+    <div>
+      <span class="number" aria-hidden="true">01</span>
+      <h2>Start an album</h2>
+      <p>Drag a folder into Studio or select photos from a memory card. For <em>Field Notes</em>, we’ll put six landscapes in a new album. Studio checks for duplicates as it imports them.</p>
+    </div>
+    <a class="screen" href="/studio/import.webp">
+      <img src="/studio/import.webp" width="760" height="304" loading="lazy" alt="Enlarge the import dialog with six photos ready to add to Field Notes">
+    </a>
   </section>
-  <p class="demo"><a href="https://demo.lusil.yeah.ac/">Explore the Field Notes gallery ↗</a></p>
+  <section id="review" class="step">
+    <div>
+      <span class="number" aria-hidden="true">02</span>
+      <h2>Choose the photographs</h2>
+      <p>Open Review to see one photograph at a time. Press <kbd>P</kbd> to pick the lake for the home page, <kbd>X</kbd> to reject a frame or <kbd>U</kbd> to clear the flag. Press <kbd>1</kbd> to <kbd>5</kbd> to rate a shot, or <kbd>0</kbd> to clear its rating.</p>
+    </div>
+    <a class="screen" href="/studio/review.webp">
+      <img src="/studio/review.webp" width="1440" height="880" loading="lazy" alt="Enlarge screenshot of Review mode with the lake photograph, pick and reject controls and star ratings">
+    </a>
+  </section>
+  <section id="edit" class="step">
+    <div>
+      <span class="number" aria-hidden="true">03</span>
+      <h2>Add the details</h2>
+      <p>Write a caption and tag the photograph with <em>mountains</em> and <em>water</em>. Those tags become links that visitors can follow through the gallery.</p>
+      <p>Search the map to set a location, or leave it blank. Privacy zones let you protect sensitive places. Optional face recognition helps you find people locally.</p>
+    </div>
+    <a class="screen" href="/studio/details.webp">
+      <img src="/studio/details.webp" width="383" height="696" loading="lazy" alt="Enlarge the photo inspector with tags, a photographer credit and the location editor">
+    </a>
+  </section>
+  <section id="themes" class="step">
+    <div>
+      <span class="number" aria-hidden="true">04</span>
+      <h2>Try the same album four ways</h2>
+      <p>In Settings, open <strong>Site theme</strong>. Compare the white borders of Gallery wall with the dark background of Ambient. Preview a theme on the site before you switch. We’ll keep Original for Field Notes.</p>
+    </div>
+    <a class="screen" href="/studio/looks.webp">
+      <img src="/studio/looks.webp" width="650" height="705" loading="lazy" alt="Enlarge screenshot of Original, Gallery wall, Ambient and Logbook previews in Studio">
+    </a>
+  </section>
+  <section id="publish" class="step">
+    <div>
+      <span class="number" aria-hidden="true">05</span>
+      <h2>Publish the selection</h2>
+      <p>Open <strong>Publish</strong> to check which photos will go live. Read the warnings, add a commit message and choose <strong>Commit and push</strong>. A static host connected to your Git repository can then build and deploy the gallery.</p>
+      <p><a href="/docs/#publish">Set up publishing →</a></p>
+    </div>
+    <a class="screen" href="/studio/publish.webp">
+      <img src="/studio/publish.webp" width="760" height="350" loading="lazy" alt="Enlarge the Publish dialog with six photos selected and the Commit and push option">
+    </a>
+  </section>
+  <section id="gallery" class="step">
+    <div>
+      <span class="number" aria-hidden="true">06</span>
+      <h2>Visit the gallery</h2>
+      <p>Open Field Notes and follow the <em>water</em> tag from one lake to the next. The gallery runs as a static website. Studio stays on your computer.</p>
+      <p><a href="https://demo.lusil.yeah.ac/">Explore Field Notes ↗</a></p>
+    </div>
+    <a class="screen" href="/studio/finished.webp">
+      <img src="/studio/finished.webp" width="1080" height="780" loading="lazy" alt="Enlarge screenshot of Field Notes gallery showing the six published photographs">
+    </a>
+  </section>
+  <div class="closing">
+    <p>Lusil is open source and free to use.</p>
+    <a class="start" href="/docs/">Start your gallery →</a>
+  </div>
+  <details>
+    <summary>Field Notes photography credits</summary>
+    <p>Photographs via Unsplash by <a href="https://unsplash.com/photos/2HFe1VFPlyQ">Philip Ho</a>, <a href="https://unsplash.com/photos/5EZC6WCaxnI">Sergei Gussev</a>, <a href="https://unsplash.com/photos/1RGXbyZJkqo">Neil Xia</a>, <a href="https://unsplash.com/photos/Mu3AITJoswM">Geoffrey Meyer</a>, <a href="https://unsplash.com/photos/A6zEkm3Xne0">Benaja Germann</a>, <a href="https://unsplash.com/photos/qEDFQSOwo7o">Adam Davis</a>.</p>
+  </details>
 </main>
-<script src="/viewer.js" defer></script>
 <footer><a href="https://yeah.ac">Lusil by yeah.ac</a><a href="https://github.com/yeah-ac/lusil/blob/main/LICENSE">MIT licence</a></footer>
 </body></html>

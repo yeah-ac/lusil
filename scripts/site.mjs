@@ -1,7 +1,7 @@
 import { cpSync, rmSync, writeFileSync } from 'node:fs';
 const out = 'dist/site';
 rmSync(out, { recursive: true, force: true });
-for (const path of ['index.html', 'docs/index.html', 'style.css', 'studio.png', 'viewer.js', '_headers']) cpSync('website/' + path, out + '/' + path);
+for (const path of ['index.html', 'docs/index.html', 'style.css', 'studio.png', 'studio', '_headers']) cpSync('website/' + path, out + '/' + path, { recursive: true });
 for (const name of ['favicon.svg','fonts/libre-caslon-text','fonts/libre-franklin']) {
   cpSync('starter/public/' + name, out + '/' + name, { recursive: true });
 }
