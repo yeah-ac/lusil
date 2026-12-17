@@ -25,7 +25,16 @@ for (const path of ['src', 'public/fonts', 'public/favicon.svg', 'public/_header
     filter: file => file !== join(source, 'src/data'),
   });
 }
-writeFileSync(join(root, 'site.config.mjs'), "export default { name: 'Field Notes', url: 'https://demo.lusil.yeah.ac', showLocations: false, about: 'Field Notes is a demonstration of Lusil, an open-source photography gallery. Each photograph links to its creator on Unsplash.', links: [{ label: 'Made with Lusil', href: 'https://lusil.yeah.ac/' }], footer: 'Photography via Unsplash' };\n");
+const site = {
+  name: 'Field Notes',
+  description: 'Explore six mountain landscapes in Field Notes, a photography gallery built with Lusil. Photographs via Unsplash.',
+  url: 'https://demo.lusil.yeah.ac',
+  showLocations: false,
+  about: 'Field Notes is a demonstration of Lusil, an open-source photography gallery. Each photograph links to its creator on Unsplash.',
+  links: [{ label: 'Made with Lusil', href: 'https://lusil.yeah.ac/' }],
+  footer: 'Photography via Unsplash',
+};
+writeFileSync(join(root, 'site.config.mjs'), `export default ${JSON.stringify(site)};\n`);
 const photos = examples.map(([id, image, author, caption, Keywords]) => {
   const url = w => `https://images.unsplash.com/photo-${image}?fit=crop&w=${w}&h=${w * 2 / 3}&q=85&fm=jpg`;
   return {
@@ -57,8 +66,32 @@ if (!process.argv.includes('--check') && !process.argv.includes('--export')) {
 }
 mkdirSync(join(root, 'src/data'));
 writeFileSync(join(root, 'src/data/photos.json'), JSON.stringify(photos));
+// Customise only the disposable Field Notes layout. Its social images all
+// use the same 900 × 600 crop, including the fallback for the home page.
+const layout = join(root, 'src/layouts/Layout.astro');
+const fieldNotes = readFileSync(layout, 'utf8')
+  .replace('<title>{title}</title>', `<title>{title}</title>
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />`)
+  .replace('  ogImage,', `  ogImage = ${JSON.stringify(photos[0].smallFile)},`)
+  .replace('content={String(ogWidth)}', 'content="900"')
+  .replace('content={String(ogHeight)}', 'content="600"')
+  .replace('</head>', `<style is:global>
+      .footer { opacity: 1; gap: 1em; flex-wrap: wrap }
+      .footer .profile-link { opacity: 1 }
+    </style>
+  </head>`);
+writeFileSync(layout, fieldNotes);
+const home = join(root, 'src/pages/index.astro');
+writeFileSync(home, readFileSync(home, 'utf8').replace('<h2>', '<h1>').replace('</h2>', '</h1>'));
+
 const options = { root, logLevel: 'warn' };
 await build(options);
+const landing = readFileSync(join(root, 'dist/index.html'), 'utf8');
+assert.match(landing, /<h1[ >]/);
+for (const property of ['og:title', 'og:description', 'og:image']) {
+  assert.ok(landing.includes(`property="${property}"`), property);
+}
 const index = JSON.parse(readFileSync(join(root, 'dist/search-index.json'), 'utf8'));
 assert.deepEqual(index.map(entry => entry.slug), photos.map(photo => photo.slug));
 for (const photo of photos) {
