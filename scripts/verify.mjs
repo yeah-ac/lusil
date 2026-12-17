@@ -32,7 +32,7 @@ try {
   const index = JSON.parse(readFileSync('starter/dist-demo/search-index.json'));
   assert.equal(index.length, 6);
   assert.ok(index.every(photo => photo.thumb.startsWith('https://images.unsplash.com/')));
-  for (const file of ['index.html','docs/index.html','docs/guide.js','style.css','favicon.svg','sitemap.xml','404.html','robots.txt','_headers']) assert.ok(existsSync('dist/site/' + file));
+  for (const file of ['index.html','docs/index.html','docs/guide.js', 'screenshots.js','style.css','favicon.svg','sitemap.xml','404.html','robots.txt','_headers']) assert.ok(existsSync('dist/site/' + file));
   const homepage = readFileSync('dist/site/index.html', 'utf8');
   assert.match(homepage, /src="\/studio\/library\.webp"/);
   const guide = readFileSync('dist/site/docs/index.html', 'utf8');
