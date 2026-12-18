@@ -1,10 +1,16 @@
-import { cpSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 const out = 'dist/site';
 rmSync(out, { recursive: true, force: true });
-for (const path of ['index.html', 'docs/index.html', 'docs/guide.js', 'screenshots.js', 'viewer.css', 'style.css', 'studio.png', 'studio', '_headers']) cpSync('website/' + path, out + '/' + path, { recursive: true });
+for (const path of ['index.html', 'docs/index.html', 'docs/guide.js', 'screenshots.js', 'viewer.css', 'studio.png', 'studio', '_headers']) cpSync('website/' + path, out + '/' + path, { recursive: true });
 for (const name of ['favicon.svg','fonts/libre-caslon-text','fonts/libre-franklin']) {
-  cpSync('starter/public/' + name, out + '/' + name.replace(/^fonts\//, 'type/'), { recursive: true });
+  cpSync('starter/public/' + name, out + '/' + name, { recursive: true });
 }
+// Keep typography available on hosts that return 404 for standalone WOFF2 assets.
+const css = readFileSync('website/style.css', 'utf8').replace(/url\((\/fonts\/[^)]+\.woff2)\)/g, (_, path) => {
+  const font = readFileSync('starter/public' + path);
+  return 'url(data:font/woff2;base64,' + font.toString('base64') + ')';
+});
+writeFileSync(out + '/style.css', css);
 writeFileSync(out + '/robots.txt', 'User-agent: *\nAllow: /\nSitemap: https://lusil.yeah.ac/sitemap.xml\n');
 writeFileSync(out + '/sitemap.xml', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>https://lusil.yeah.ac/</loc></url><url><loc>https://lusil.yeah.ac/docs/</loc></url></urlset>');
 writeFileSync(out + '/404.html', `<!doctype html>
