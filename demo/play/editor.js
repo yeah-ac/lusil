@@ -6,6 +6,7 @@ import { THEMES } from '../utils/site-themes.mjs';
 import { describe } from './search.js';
 import { People, sampleFaces, syncSuggestions, label } from './people.js';
 import { MapView, place } from './location.js';
+import { destinations } from './destinations.mjs';
 import samples from './samples.json';
 
 const draftKey = 'lusil:play:1';
@@ -55,21 +56,36 @@ function restore() {
   catch { return fresh(); }
 }
 
+const route = new URLSearchParams(location.search).get('view');
+const entry = Object.hasOwn(destinations, route) ? destinations[route] : {};
+
 function App() {
   const [data, set] = useState(restore);
-  const [key, select] = useState(data.cover);
-  const [query, search] = useState('');
-  const [view, go] = useState('library');
-  const [smart, toggleSmart] = useState(false);
+  const [key, select] = useState(() => {
+    const album = data.photos.filter(p => p.album === entry.album);
+    return entry.photo || album.find(p => p.flag === 'pick')?.key || album[0]?.key || data.cover;
+  });
+  const [query, search] = useState(entry.query || '');
+  const [view, go] = useState(entry.view || 'library');
+  const [smart, toggleSmart] = useState(Boolean(entry.query));
   const [sort, sortBy] = useState('newest');
   const [size, resize] = useState(150);
   const [filter, filterBy] = useState('all');
-  const [albumId, scope] = useState('');
+  const [albumId, scope] = useState(entry.album || '');
+  const [initialPerson, setInitialPerson] = useState(entry.person);
+  useEffect(() => {
+    if (!entry.target) return;
+    const target = document.querySelector(entry.target);
+    if (!target) return;
+    const frame = requestAnimationFrame(() => target.scrollIntoView({block:'start'}));
+    return () => cancelAnimationFrame(frame);
+  }, []);
   const [editing, editAlbum] = useState(null);
   const albumDialog = useRef();
   const settings = view === 'settings';
   const currentAlbum = data.albums.find(a => a.id === albumId);
   function navigate(next, album = '') {
+    setInitialPerson(null);
     go(next); scope(album); search(''); filterBy('all');
     document.querySelector('.library')?.scrollTo(0,0);
   }
@@ -282,7 +298,7 @@ function App() {
       </nav>
       <section class="library" aria-label="Library">
         ${warning && html`<p role="alert">${warning}</p>`}
-        ${view === 'people' && html`<${People} photos=${photos} apply=${applyFaces} select=${select}
+        ${view === 'people' && html`<${People} initialPerson=${initialPerson} photos=${photos} apply=${applyFaces} select=${select}
           show=${name=>{navigate('library');toggleSmart(false);search(name);}}/>`}
         ${view === 'map' && html`<${MapView} photos=${photos} photo=${photo} select=${select} actions=${actions}/>`}
         ${view === 'tags' && html`<h2>Tags</h2><div class="taglist">${tags.map(t => html`<button class="chip" onClick=${() => {

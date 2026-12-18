@@ -135,3 +135,7 @@ header .search {min-width:0;margin-right:auto}
   .people-grid {gap:8px}
   .library .location .atlas {height:clamp(235px,35dvh,360px)}
 }
+
+@media(max-width:760px){
+  .cover,.inspector-body .field-group,.options h2 {scroll-margin-top:110px}
+}

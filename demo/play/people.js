@@ -68,8 +68,8 @@ function Group({ faces, names, apply, select, review, confirmed }) {
   </section>`;
 }
 
-export function People({photos,apply,select,show}) {
-  const [current,open] = useState('');
+export function People({initialPerson,photos,apply,select,show}) {
+  const [current,open] = useState(initialPerson || '');
   const faces = photos.flatMap(p => p.faces.map(f => ({...f, key:p.key, src:p.small,
     caption:p.description || p.name, id:p.key+':'+f.group})));
   const names = [...new Set(faces.map(f => f.person).filter(Boolean))];

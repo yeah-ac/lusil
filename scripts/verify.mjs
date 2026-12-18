@@ -1,3 +1,4 @@
+import { destinations } from '../demo/play/destinations.mjs';
 import { verifyStudio } from './verify-studio.mjs';
 import { template } from './template.mjs';
 import assert from 'node:assert/strict';
@@ -76,11 +77,19 @@ try {
   const homepage = readFileSync('dist/site/index.html', 'utf8');
   assert.match(homepage, /src="\/studio\/library\.webp"/);
   const guide = readFileSync('dist/site/docs/index.html', 'utf8');
+  const linkedViews = new Set();
   for (const [, href] of (homepage + guide).matchAll(/href="(https:\/\/demo\.lusil\.yeah\.ac\/[^"]*)"/g)) {
-    const { pathname, hash } = new URL(href);
+    const { pathname, hash, searchParams } = new URL(href);
+    assert.notEqual(pathname,'/studio/',href);
+    if (pathname === '/play/' && searchParams.has('view')) {
+      const view = searchParams.get('view');
+      assert.ok(Object.hasOwn(destinations,view),href);
+      linkedViews.add(view);
+    }
     const html = demoPage(pathname);
     if (hash) assert.ok(html.includes(`data-step="${hash.slice(1)}"`), href);
   }
+  assert.deepEqual(linkedViews,new Set(Object.keys(destinations)));
   for (const [, id] of guide.matchAll(/href="#([^"]+)"/g)) {
     assert.ok(guide.includes(`id="${id}"`), id);
   }
