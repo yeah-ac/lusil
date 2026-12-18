@@ -30,12 +30,37 @@ try {
   assert.equal(pkg.dependencies['@lusil/studio'], JSON.parse(readFileSync(join(work,'lusil-studio/package/package.json'))).version);
   for (const rel of ['admin','docs','.github','.git','src/data','public/original','public/small','public/photography','node_modules','.lusil','.env']) assert.ok(!existsSync(join(output, rel)),rel);
   const index = JSON.parse(readFileSync('starter/dist-demo/search-index.json'));
-  assert.equal(index.length, 6);
-  assert.ok(index.every(photo => photo.thumb.startsWith('https://images.unsplash.com/')));
-  for (const file of ['index.html','docs/index.html','docs/guide.js', 'screenshots.js','style.css','favicon.svg','sitemap.xml','404.html','robots.txt','_headers']) assert.ok(existsSync('dist/site/' + file));
+  assert.equal(index.length, 8);
+  assert.equal(index.filter(photo => photo.thumb.startsWith('https://images.unsplash.com/')).length, 6);
+  const paris = index.filter(photo => photo.tags.includes('June'));
+  assert.deepEqual(paris.map(photo => photo.slug), ['seine', 'coffee']);
+  for (const photo of paris) {
+    assert.ok(photo.thumb.startsWith('/paris/') && existsSync(join('starter/dist-demo', photo.thumb)));
+    assert.ok(photo.tags.includes('France') && !photo.tags.includes('coffee'));
+  }
+  assert.match(paris[1].title, /friends drinking coffee/i);
+  const demoPage = path => readFileSync(join('starter/dist-demo', path, 'index.html'), 'utf8');
+  for (const [path, count] of [['albums/field-notes', 6], ['albums/paris', 2], ['tags/June', 2], ['tags/water', 4]]) {
+    assert.equal((demoPage(path).match(/class="gallery-link"/g) || []).length, count, path);
+  }
+  for (const theme of ['original','ambient','gallery','logbook']) {
+    assert.ok(demoPage('themes/' + theme).includes(`data-theme="${theme}"`));
+  }
+  assert.match(demoPage('map'), /2 photos with location data/);
+  const walkthrough = demoPage('studio');
+  assert.doesNotMatch(walkthrough, /127\.0\.0\.1|localhost|\/api\//);
+  for (const [, path] of walkthrough.matchAll(/src="(\/studio\/[^"]+)"/g)) {
+    assert.ok(existsSync(join('starter/dist-demo', path)), path);
+  }
+  for (const file of ['index.html','docs/index.html','docs/guide.js', 'screenshots.js', 'viewer.css','style.css','favicon.svg','sitemap.xml','404.html','robots.txt','_headers']) assert.ok(existsSync('dist/site/' + file));
   const homepage = readFileSync('dist/site/index.html', 'utf8');
   assert.match(homepage, /src="\/studio\/library\.webp"/);
   const guide = readFileSync('dist/site/docs/index.html', 'utf8');
+  for (const [, href] of (homepage + guide).matchAll(/href="(https:\/\/demo\.lusil\.yeah\.ac\/[^"]*)"/g)) {
+    const { pathname, hash } = new URL(href);
+    const html = demoPage(pathname);
+    if (hash) assert.ok(html.includes(`data-step="${hash.slice(1)}"`), href);
+  }
   for (const [, id] of guide.matchAll(/href="#([^"]+)"/g)) {
     assert.ok(guide.includes(`id="${id}"`), id);
   }

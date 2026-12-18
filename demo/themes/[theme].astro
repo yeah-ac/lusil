@@ -1,0 +1,26 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Preview from '../../components/Preview.astro';
+import { THEMES } from '../../utils/site-themes.mjs';
+import { photos } from '../../utils/data';
+export function getStaticPaths() {
+  return THEMES.map(theme => ({ params: { theme: theme.id }, props: { theme } }));
+}
+const { theme } = Astro.props;
+---
+<Layout title={theme.name + ' · Field Notes'}>
+  <h1 class="title">Compare themes</h1>
+  <nav aria-label="Theme preview">
+    {THEMES.map(({ id, name }) => <a href={'/themes/' + id + '/'} aria-current={theme.id === id ? 'page' : undefined}>{name}</a>)}
+  </nav>
+  <p>{theme.description} Open a photograph to return to the published theme.</p>
+  <div class="gallery gallery--mobile-full">
+    {photos.map(photo => <Preview metadata={photo} />)}
+  </div>
+</Layout>
+<style>
+  nav { display:flex; gap:.5rem 1.5rem; flex-wrap:wrap }
+  a { padding-block:.65rem; text-underline-offset:.35rem }
+  a[aria-current] { text-decoration:none; font-weight:bold }
+  p { line-height:1.6; max-width:68ch; margin:1rem 0 2rem }
+</style>

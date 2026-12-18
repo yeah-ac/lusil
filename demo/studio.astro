@@ -1,0 +1,202 @@
+---
+import { photos, albums } from '../utils/data';
+import { THEMES } from '../utils/site-themes.mjs';
+import '../styles/fonts.css';
+
+const chapters = [
+  ['import', 'Import', 'Start with six landscapes', 'Add the six sample photographs to Field Notes. The second album, A weekend in Paris, is already here.', 'import', '/albums/field-notes/', 'Visit Field Notes'],
+  ['review', 'Review', 'Choose the opening frame', 'Pick a favourite for the cover of your preview. In Studio, press P to pick a frame or X to reject it.', 'review', '/photo/2HFe1VFPlyQ/', 'See the lake photograph'],
+  ['people', 'People', 'Is that June?', 'We named June in the first photograph. Compare her portrait with the friend in the red scarf. Confirming adds June to the tags on the coffee shot.', 'nameface', '/tags/June/', 'See both photographs of June'],
+  ['suggestions', 'Tags & places', 'Which details would you share?', 'Studio suggested three tags from the previous frame. The sample pin beside the Seine supplied the district and country. Select only the details you want in your preview.', 'recommend', '/map/', 'See the Paris map'],
+  ['describe', 'Describe', 'Find the coffee cups', 'Try the example search below. Studio used Image understanding to rank these two frames before we added captions. The public gallery searches captions and tags instead.', 'describe', '/?q=friends%20drinking%20coffee', 'Search the published captions'],
+  ['themes', 'Themes', 'One collection, four themes', 'Compare the same eight photos in each theme. The published gallery uses Original.', 'looks', '/themes/original/', 'Compare all themes'],
+  ['publish', 'Publish', 'Check your selection', 'Here’s your local preview. Your chosen landscape leads the set. The coffee photo carries the names and tags you accepted. The screenshot shows the original six-photo commit. This preview never publishes changes.', 'publish', '/', 'Visit the published gallery'],
+];
+const extras = [
+  ['library','Library and inspector'], ['importing','Watch folders and phone upload'],
+  ['compare','Similar shots'], ['friends','People and matches'], ['details','Captions and tags'],
+  ['where','Location editor'], ['privacy','Privacy zones'], ['downloads','Optional downloads'],
+  ['backup','Backups and XMP'], ['finished','Published gallery'],
+];
+const landscapes = albums.find(album => album.id === 'field-notes')!.items;
+const [lake] = landscapes;
+const coffee = photos.find(p => p.slug === 'coffee')!;
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Try Studio · Field Notes</title>
+  <link rel="icon" href="/favicon.svg"/>
+  <link rel="canonical" href="https://demo.lusil.yeah.ac/studio/"/>
+  <link rel="stylesheet" href="/studio/viewer.css"/>
+  <script is:inline defer src="/studio/screenshots.js"></script>
+</head>
+<body>
+  <header>
+    <a href="/">← Field Notes</a>
+    <a href="https://lusil.yeah.ac/docs/">Studio guide ↗</a>
+  </header>
+  <main>
+    <h1>Try Lusil Studio</h1>
+    <p>Follow two albums from import to publication. This walkthrough uses recorded Studio results and fictional Paris portraits. Your choices stay here until you reload.</p>
+    <nav aria-label="Walkthrough">
+      {chapters.map(([id,label]) => <a href={'#'+id}>{label}</a>)}
+    </nav>
+    {chapters.map(([id, label, title, copy, screen, href, action], i) => (
+      <section data-step={id} aria-label={label}>
+        <div>
+          <h2 tabindex="-1">{title}</h2>
+          <p>{copy}</p>
+          {id === 'import' && <>
+            <button id="add">Add {landscapes.length} to Field Notes</button>
+            <div class="grid" id="imported" hidden>
+              {landscapes.map(p => <img src={p.smallFile} alt={p.ImageDescription}/>)}
+            </div>
+          </>}
+          {id === 'review' && <div class="grid">
+            {landscapes.map(p => (
+              <button class="pick" aria-label={'Pick '+p.ImageDescription} aria-pressed={p === lake ? 'true':'false'}><img src={p.smallFile} alt={p.ImageDescription}/></button>
+            ))}
+          </div>}
+          {id === 'people' && <div class="choices">
+            <button data-answer="yes" aria-pressed="false">Yes, June</button>
+            <button data-answer="no" aria-pressed="false">No</button>
+          </div>}
+          {id === 'suggestions' && <div class="choices">
+            {['friends','autumn','Seine','Paris 07 Palais-Bourbon','France'].map(tag => <button class="tag" aria-pressed="false">{tag}</button>)}
+          </div>}
+          {id === 'describe' && <>
+            <button id="query">Try “friends drinking coffee”</button>
+            <div id="results" class="grid" hidden>
+              {[coffee, photos.find(p => p.slug === 'seine')!].map(p => <a href={'/photo/'+p.slug+'/'}><img alt={p.ImageDescription} src={p.smallFile}/></a>)}
+            </div>
+          </>}
+          {id === 'themes' && <div class="choices">
+            {THEMES.map(theme => <a href={'/themes/'+theme.id+'/'}>{theme.name}</a>)}
+          </div>}
+          {id === 'publish' && <>
+            <div class="grid">
+              <img id="cover" src={lake.smallFile} alt={lake.ImageDescription}/>
+              <img src={coffee.smallFile} alt={coffee.ImageDescription}/>
+            </div>
+            <p id="summary"></p>
+          </>}
+          <p role="status"></p>
+          <a href={href}>{action} →</a>
+        </div>
+        <figure>
+          <a href={'/studio/images/'+screen+'.webp'}><img src={'/studio/images/'+screen+'.webp'} alt={'Enlarge the Studio '+label+' screenshot'}/></a>
+          <figcaption>Studio · {label} · View full size</figcaption>
+        </figure>
+      </section>
+    ))}
+    <div class="steps">
+      <a id="back" href="#import">← Previous</a>
+      <a id="next" href="#review">Next →</a>
+    </div>
+    <details>
+      <summary>More Studio screenshots</summary>
+      <div class="examples">
+        {extras.map(([name, label]) => <a href={'/studio/images/'+name+'.webp'}><img src={'/studio/images/'+name+'.webp'} loading="lazy" alt={"Enlarge " + label}/>{label}</a>)}
+      </div>
+    </details>
+  </main>
+  <script>
+    const sections = [...document.querySelectorAll('section')];
+    const tabs = [...document.querySelectorAll<HTMLAnchorElement>('nav a')];
+    const back = document.querySelector<HTMLAnchorElement>('#back')!;
+    const next = document.querySelector<HTMLAnchorElement>('#next')!;
+    const status = (id: string, text: string) => {
+      document.querySelector('[data-step='+id+'] [role=status]')!.textContent = text;
+    };
+    function render() {
+      const current = Math.max(0, tabs.findIndex(tab => tab.hash === location.hash));
+      sections.forEach((section, i) => {
+        section.hidden = i !== current;
+        tabs[i].setAttribute('aria-current', i === current ? 'step' : 'false');
+      });
+      back.hidden = current === 0;
+      back.href = tabs[Math.max(0, current - 1)].hash;
+      next.href = tabs[current+1]?.hash || '#import';
+      next.textContent = tabs[current+1] ? 'Next · '+tabs[current+1].textContent+' →' : 'Back to import ↑';
+      const tags = [...document.querySelectorAll('.tag[aria-pressed=true]')].map(el => el.textContent);
+      if (document.querySelector('[data-answer=yes][aria-pressed=true]')) tags.unshift('June');
+      document.querySelector('#summary')!.textContent = 'Coffee photo · '+(tags.join(' · ') || 'No optional tags selected');
+    }
+    render();
+    window.addEventListener('hashchange', () => {
+      render();
+      const heading = document.querySelector<HTMLElement>('section:not([hidden]) h2')!;
+      heading.focus({preventScroll:true});
+      const nav = document.querySelector('nav')!;
+      if (nav.getBoundingClientRect().top < 0) nav.scrollIntoView();
+    });
+    document.querySelector('#add')!.addEventListener('click', event => {
+      (event.currentTarget as HTMLButtonElement).disabled = true;
+      document.querySelector<HTMLElement>('#imported')!.hidden = false;
+      status('import', 'Six photos added to the sample album. Choose Review to pick a favourite.');
+    });
+    for (const selector of ['.pick','[data-answer]']) {
+      const buttons = document.querySelectorAll<HTMLButtonElement>(selector);
+      buttons.forEach(button => button.onclick = () => {
+        buttons.forEach(item => item.setAttribute('aria-pressed',String(item === button)));
+        const img = button.querySelector('img');
+        if (img) {
+          const cover = document.querySelector<HTMLImageElement>('#cover')!;
+          cover.src = img.src;
+          cover.alt = img.alt;
+          status('review','Picked '+img.alt);
+        } else status('people',button.dataset.answer === 'yes' ? 'June added to your preview.' : 'Match declined. June won’t be tagged.');
+      });
+    }
+    document.querySelectorAll<HTMLButtonElement>('.tag').forEach(button => button.onclick = () => {
+      button.setAttribute('aria-pressed', String(button.getAttribute('aria-pressed') !== 'true'));
+    });
+    document.querySelector('#query')!.addEventListener('click', () => {
+      document.querySelector<HTMLElement>('#results')!.hidden = false;
+      status('describe','Two matches. The photo with cups came first.');
+    });
+  </script>
+</body>
+</html>
+<style>
+  * { box-sizing:border-box }
+  [hidden] { display:none !important }
+  body { margin:auto; padding:0 5vw 3rem; max-width:1350px; background:#f6f5f2; color:#1d1c1a; font:16px/1.6 'Libre Franklin',system-ui,sans-serif }
+  a { color:#245bb5; text-underline-offset:4px }
+  header,.steps,nav,.choices { display:flex; flex-wrap:wrap; gap:.65rem; align-items:center }
+  header,.steps { justify-content:space-between; padding:1.25rem 0; font-size:.95rem; border-bottom:1px solid #d5d2cb }
+  h1,h2 { font:400 clamp(2.2rem,4vw,3.8rem)/1.12 'Libre Caslon Text',Georgia,serif; letter-spacing:-.04em; margin:2rem 0 .75rem }
+  h2 { font-size:clamp(1.7rem,3vw,2.4rem); margin:0 }
+  p { max-width:68ch; margin:.8rem 0 1.25rem }
+  nav { padding:1rem 0; border-block:1px solid #d5d2cb; gap:.3rem }
+  nav a,button,.choices a { font:500 .92rem/1.4 'Libre Franklin',system-ui,sans-serif; text-decoration:none; padding:.6rem .8rem; color:inherit; border-radius:7px }
+  nav a[aria-current=step],button[aria-pressed=true] { color:#174f9d; background:#e4edfc }
+  button,.choices a { border:1px solid #bcb9b2; cursor:pointer; background:white }
+  button[aria-pressed=true] { border-color:#245bb5 }
+  button[aria-pressed=true]::before { content:'✓ ' }
+  button:disabled { color:#555 }
+  button:hover,a:hover { color:#174f9d; text-decoration:underline }
+  h2:focus { outline:none }
+  :focus-visible { outline:3px solid #245bb5; outline-offset:3px }
+  section { display:grid; grid-template-columns: minmax(0,1fr) minmax(0,1.35fr); gap:5vw; align-items:center; padding:2rem 0 }
+  figure { margin:0; text-align:center }
+  img { display:block; width:100%; border-radius:6px }
+  figure img { width:auto; max-width:100%; max-height:56vh; margin:auto; border:1px solid #d5d2cb }
+  figcaption { margin-top:.5rem; color:#615d58; font-size:.85rem }
+  .grid,.examples { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.65rem; margin-top:1rem }
+  [data-step=review] .grid, #imported { grid-template-columns:repeat(3,minmax(0,1fr)) }
+  .pick { position:relative; padding:2px }
+  .pick[aria-pressed=true]::before { position:absolute; top:5px; right:5px; background:white; border-radius:50%; width:22px }
+  .steps { border-top:1px solid #d5d2cb }
+  #next { margin-left:auto }
+  nav { scroll-margin-top:12px }
+  figure a { display:block; cursor:zoom-in }
+  .examples img { cursor:zoom-in }
+  summary { cursor:pointer; margin:1.5rem 0 }
+  .examples { grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr)); gap:2rem }
+  .examples img { height:150px; object-fit:contain; background:white; margin-bottom:.5rem }
+  @media(max-width:750px) { section { grid-template-columns:minmax(0,1fr) } nav a { padding:.45rem .6rem } }
+</style>
