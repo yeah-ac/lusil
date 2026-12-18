@@ -15,8 +15,9 @@ import { photos } from '../utils/data';
 </head>
 <body>
   <main>
-    <nav><a href="/play/">← Back to Studio</a><span>Private preview · Only in this tab</span></nav>
-    <h1>Publish a preview from Studio to see it here.</h1>
+    <nav><a href="/play/">← Back to Studio</a><span>Private preview</span><div id="compare" hidden><button aria-pressed="false">Before</button><button aria-pressed="true">After</button></div></nav>
+    <h1>No preview</h1>
+    <nav id="albums" aria-label="Albums"></nav>
     <div class="gallery"></div>
     <template>{photos.map(photo => <Preview metadata={photo} />)}</template>
     <dialog aria-label="Photograph">
@@ -30,13 +31,21 @@ import { photos } from '../utils/data';
     import { THEMES } from '../utils/site-themes.mjs';
     // A reset must also invalidate any previous gallery in the back-forward cache.
     window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
-    const preview = JSON.parse(sessionStorage.getItem('lusil:preview:1') || 'null');
+    import samples from '../play/samples.json';
+    const saved = JSON.parse(sessionStorage.getItem('lusil:preview:1') || 'null');
     const modal = document.querySelector('dialog')!;
     const grid = document.querySelector('.gallery')!;
     const tiles = document.querySelector('template')!.content.querySelectorAll<HTMLAnchorElement>('.gallery-link');
-    if (preview && THEMES.some(t => t.id === preview.theme)) {
-      document.documentElement.dataset.theme = preview.theme;
-      document.querySelector('h1')!.textContent = preview.title;
+    if (saved && THEMES.some(t => t.id === saved.theme)) {
+      const original = {
+        theme:'original', title:'Field Notes',
+        albums:[{id:'field-notes',title:'Field Notes'},{id:'paris',title:'A weekend in Paris'}],
+        items:samples.map(p => ({key:p.slug,album:p.id.split('/')[0],caption:p.ImageDescription.split(/ — | · /)[0],tags:p.Keywords,pin:p.latitude ? 'Paris, France':''})),
+      };
+      const compare = document.querySelector<HTMLElement>('#compare')!;
+      compare.hidden = false;
+      const albums = document.querySelector('#albums')!;
+      let preview = saved;
       const open = (index:number) => {
         const item = preview.items[index];
         const tile = grid.children[index];
@@ -49,17 +58,39 @@ import { photos } from '../utils/data';
         modal.dataset.index = String(index);
         if (!modal.open) modal.showModal();
       };
-      for (const [i,item] of preview.items.entries()) {
-        const tile = [...tiles].find(t => t.dataset.photoSlug === item.key)!;
-        const img = tile.querySelector('img')!;
-        tile.dataset.credit = img.alt.split(/ — | · /).at(-1) || '';
-        img.alt = item.caption || 'Photograph ' + (i+1);
-        tile.dataset.caption = item.caption;
-        tile.dataset.when = item.pin;
-        tile.href = '#photo';
-        tile.addEventListener('click', event => { event.preventDefault(); open(i); });
-        grid.append(tile);
+      function display(source: typeof original, album = '') {
+        preview = {...source,items:source.items.filter(p => !album || p.album === album)};
+        grid.replaceChildren();
+        const choices = [{id:'',title:'All'}, ...(source.albums || [])];
+        albums.replaceChildren(...choices.map(a => {
+          const button = document.createElement('button');
+          button.textContent = a.title;
+          button.setAttribute('aria-pressed',String(album === a.id));
+          button.onclick = () => display(source,a.id);
+          return button;
+        }));
+        document.documentElement.dataset.theme = preview.theme;
+        document.querySelector('h1')!.textContent = preview.title;
+        for (const [i,item] of preview.items.entries()) {
+          const tile = [...tiles].find(t => t.dataset.photoSlug === item.key)!.cloneNode(true) as HTMLAnchorElement;
+          const img = tile.querySelector('img')!;
+          tile.dataset.credit = img.alt.split(/ — | · /).at(-1) || '';
+          img.alt = item.caption || 'Photograph ' + (i+1);
+          tile.dataset.caption = item.caption;
+          tile.dataset.when = item.pin;
+          tile.href = '#photo';
+          tile.addEventListener('click', event => { event.preventDefault(); open(i); });
+          grid.append(tile);
+        }
       }
+      const buttons = compare.querySelectorAll('button');
+      buttons.forEach((button,i) => {
+        button.onclick = () => {
+          buttons.forEach(b => b.setAttribute('aria-pressed',String(b === button)));
+          display(i ? saved : original);
+        };
+      });
+      display(saved);
       modal.querySelector('button')!.onclick = () => modal.close();
       modal.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(button => {
         button.onclick = () => {
@@ -76,7 +107,7 @@ import { photos } from '../utils/data';
   </script>
 </body>
 </html>
-<style>
+<style is:global>
   main {width:92%;max-width:1400px;margin:auto;padding-bottom:5rem}
   nav {display:flex;flex-wrap:wrap;gap:1em;justify-content:space-between;padding:1.5rem 0;border-bottom:1px solid var(--line);font-size:.875rem}
   h1 {font-size:clamp(2rem,4vw,4rem);margin:1em 0;overflow-wrap:anywhere}
@@ -84,5 +115,9 @@ import { photos } from '../utils/data';
   dialog::backdrop {background:#000c}
   dialog img {display:block;max-width:100%;max-height:65dvh;margin:1em auto}
   button {color:inherit;border:1px solid currentColor;background:none;font:inherit;padding:.45rem .8rem;cursor:pointer}
+  #albums {justify-content:start;padding:0 0 1rem;border:none;gap:.45rem}
+  #albums:empty {display:none}
+  #albums button {border:none;overflow-wrap:anywhere}
+  #albums button[aria-pressed=true], #compare button[aria-pressed=true] {background:var(--ink);color:var(--paper)}
   small {display:block;margin-top:1em}
 </style>

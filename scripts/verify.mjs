@@ -55,6 +55,18 @@ try {
   const editor = readFileSync(join('starter/dist-demo', entry), 'utf8');
   assert.match(editor, /lusil:preview:1/);
   assert.doesNotMatch(editor, /\/api\/|\.onnx|\.wasm|XMLHttpRequest|EventSource|fetch\(/);
+  const {keys,scores} = JSON.parse(readFileSync('demo/play/scores.json','utf8'));
+  assert.deepEqual(keys, index.map(photo => photo.slug));
+  for (const row of Object.values(scores)) {
+    assert.equal(row.length, keys.length);
+    assert.ok(row.every(Number.isFinite));
+  }
+  for (const [phrase,key] of [['friends drinking coffee','coffee'],['snowy mountains','2HFe1VFPlyQ']]) {
+    const row = scores[phrase];
+    assert.equal(keys[row.indexOf(Math.max(...row))],key);
+  }
+  for (const label of ['Similar shots','Rename album','Move album up','Describe']) assert.ok(editor.includes(label), label);
+  assert.match(demoPage('preview'), />Before<.*>After</s);
   const walkthrough = demoPage('studio');
   assert.doesNotMatch(walkthrough, /127\.0\.0\.1|localhost|\/api\//);
   for (const [, path] of walkthrough.matchAll(/src="(\/studio\/[^"]+)"/g)) {

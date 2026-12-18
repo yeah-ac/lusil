@@ -1,8 +1,9 @@
 import { render } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
-import { html, matchesSearch } from './lib.js';
+import { html, Icon, FILTERS, matchesSearch, sortPhotos } from './lib.js';
 import { SingleEditor, shortcutSuggestions } from './inspector.js';
 import { THEMES } from '../utils/site-themes.mjs';
+import { describe } from './search.js';
 import samples from './samples.json';
 
 const draftKey = 'lusil:play:1';
@@ -29,12 +30,15 @@ function sample(p, i) {
     ideas: [{ tag: paris ? (coffee ? 'coffee' : 'river') : 'landscape', score: .8, isNew: true }],
   };
 }
+// Pairs and sets curated from the eight sample frames.
+const similarGroups = [[7,6],[0,3,5],[1,4,2]];
+const initialAlbums = [{id:'paris', title:'A weekend in Paris'}, {id:'field-notes', title:'Field Notes'}];
 const fresh = () => ({
   title: 'Field Notes', theme: 'original', captions: true, tags: true, pins: false,
-  picks: false, cover: 'coffee', photos: samples.map(sample),
+  albums: initialAlbums, picks: false, cover: 'coffee', photos: samples.map(sample),
 });
 function restore() {
-  try { return JSON.parse(sessionStorage.getItem(draftKey)) || fresh(); }
+  try { return { ...fresh(), ...JSON.parse(sessionStorage.getItem(draftKey)) }; }
   catch { return fresh(); }
 }
 
@@ -42,7 +46,42 @@ function App() {
   const [data, set] = useState(restore);
   const [key, select] = useState(data.cover);
   const [query, search] = useState('');
-  const [settings, configure] = useState(false);
+  const [view, go] = useState('library');
+  const [smart, toggleSmart] = useState(false);
+  const [sort, sortBy] = useState('newest');
+  const [size, resize] = useState(150);
+  const [filter, filterBy] = useState('all');
+  const [albumId, scope] = useState('');
+  const [editing, editAlbum] = useState(null);
+  const albumDialog = useRef();
+  const settings = view === 'settings';
+  const currentAlbum = data.albums.find(a => a.id === albumId);
+  function navigate(next, album = '') {
+    go(next); scope(album); search(''); filterBy('all');
+    document.querySelector('.library')?.scrollTo(0,0);
+  }
+  function albumForm(album) {
+    editAlbum(album || { id: '', title: '' });
+    albumDialog.current.showModal();
+  }
+  function saveAlbum(e) {
+    e.preventDefault();
+    const title = editing.title.trim();
+    if (!title) return;
+    const id = editing.id || crypto.randomUUID();
+    change(d => {
+      if (editing.id) d.albums.find(a => a.id === id).title = title;
+      else d.albums.push({ id, title });
+    });
+    albumDialog.current.close();
+    navigate('library', id);
+  }
+  function reorder(delta) {
+    change(d => {
+      const i = d.albums.findIndex(a => a.id === albumId);
+      d.albums.splice(i + delta, 0, ...d.albums.splice(i, 1));
+    });
+  }
   const [warning, warn] = useState('');
   const previous = useRef([]);
   const large = useRef();
@@ -54,7 +93,21 @@ function App() {
     ({ name, count: photos.filter(p => p.keywords.includes(name)).length, person: name === 'June' }));
   const visible = photos.filter(p => !p.hidden && (!data.picks || p.flag === 'pick'));
   const cover = visible.find(p => p.key === data.cover) || visible[0];
-  const results = photos.filter(p => matchesSearch(p, query));
+  const scoped = photos.filter(p => !currentAlbum || p.album === currentAlbum.id);
+  const filtered = scoped.filter(FILTERS.find(f => f.id === filter).test);
+  const ranked = smart && query.trim();
+  const results = ranked ? describe(filtered, query) :
+    sortPhotos(filtered.filter(p => matchesSearch(p, query)), sort);
+  const groups = ranked || currentAlbum || sort !== 'newest' ? [{ title:'', items:results }] :
+    data.albums.map(a => ({ title:a.title, items:results.filter(p => p.album === a.id) }));
+  const albumIndex = data.albums.indexOf(currentAlbum);
+  const nav = (id, icon, title, count) => html`<button class=${'nav '+(view === id && !currentAlbum ? 'active' : '')}
+    onClick=${() => navigate(id)}><span class="nav-label"><${Icon} name=${icon} size=${15}/>${title}</span>
+    <span class="count">${count}</span></button>`;
+  function keepBest(group, winner) {
+    update(group.map(p => p.key), p => { p.flag = p.key === winner.key ? 'pick' : 'reject'; });
+    select(winner.key);
+  }
 
   useEffect(() => {
     try { sessionStorage.setItem(draftKey, JSON.stringify(data)); }
@@ -91,7 +144,7 @@ function App() {
   }
   function choose(id) {
     select(id);
-    configure(false);
+    go('library');
     panel.current.scrollTop = 0;
     if (matchMedia('(max-width: 760px)').matches) panel.current.scrollIntoView();
   }
@@ -127,12 +180,17 @@ function App() {
     }),
     flag: (keys, flag) => update(keys, p => { p.flag = flag; }),
     rating: (keys, rating) => update(keys, p => { p.rating = rating; }),
-    step: n => choose(photos[(photos.indexOf(photo) + n + photos.length) % photos.length].key),
+    step: n => {
+      const sequence = view === 'library' ? groups.flatMap(g => g.items) : photos;
+      if (!sequence.length) return;
+      const i = sequence.indexOf(photo);
+      choose(sequence[i < 0 ? 0 : (i + n + sequence.length) % sequence.length].key);
+    },
     openLightbox: () => large.current.showModal(),
   };
   useEffect(() => {
     function keyboard(e) {
-      if (e.target.closest('input,textarea,select') || e.ctrlKey || e.metaKey || e.altKey || settings) return;
+      if (e.target.closest('input,textarea,select') || e.ctrlKey || e.metaKey || e.altKey || settings || albumDialog.current.open) return;
       const k = e.key.toLowerCase();
       if (k === 'arrowright' || k === 'arrowleft') actions.step(k === 'arrowright' ? 1 : -1);
       if (large.current.open) return;
@@ -150,11 +208,13 @@ function App() {
     try {
       // Only carry the fields shown to the visitor into the preview.
       const items = visible.map(p => ({
-        key: p.key, caption: data.captions ? p.description : '', tags: data.tags ? p.keywords : [],
+        key: p.key, album:p.album, caption: data.captions ? p.description : '', tags: data.tags ? p.keywords : [],
         pin: data.pins && p.lat != null ? 'Paris, France' : '',
       }));
-      items.sort((a,b) => Number(b.key === cover?.key) - Number(a.key === cover?.key));
-      sessionStorage.setItem(publication, JSON.stringify({ items, title: data.title.trim() || 'Field Notes', theme: data.theme }));
+      const albums = data.albums.filter(a => items.some(item => item.album === a.id));
+      const order = album => albums.findIndex(a => a.id === album);
+      items.sort((a,b) => Number(b.key === cover?.key) - Number(a.key === cover?.key) || order(a.album) - order(b.album));
+      sessionStorage.setItem(publication, JSON.stringify({ items, albums, title: data.title.trim() || 'Field Notes', theme: data.theme }));
       sessionStorage.setItem(draftKey, JSON.stringify(data));
       location.assign('/preview/');
     } catch { warn('Enable tab storage to preview your gallery.'); }
@@ -163,29 +223,51 @@ function App() {
     if (!confirm('Clear your edits and preview, and restore the eight samples?')) return;
     try { sessionStorage.removeItem(publication); sessionStorage.removeItem(draftKey); } catch {}
     previous.current = [];
-    search(''); choose('coffee'); set(fresh());
+    navigate('library'); toggleSmart(false); sortBy('newest'); choose('coffee'); set(fresh());
   }
   const toggle = (id, label) => html`<label><input type="checkbox" checked=${data[id]}
     onChange=${() => change(d => { d[id] = !d[id]; })}/> ${label}</label>`;
   return html`
     <header>
       <h1><a href="/" class="word">Lusil Studio</a></h1>
-      <a href="/studio/">Tour</a>
-      <span class="spacer"/>
+      <div class="search">
+        <${Icon} name="search" size=${16}/>
+        <input type="search" aria-label="Search photos" placeholder=${smart ? 'Describe a photo' : 'Search'} value=${query}
+          onInput=${e => {search(e.target.value); go('library');}} />
+        <button class=${'smart-toggle '+(smart ? 'on' : '')} aria-pressed=${smart}
+          onClick=${() => { toggleSmart(!smart); go('library'); }}><${Icon} name="spark" size=${13}/> Describe</button>
+      </div>
       <button class="link" disabled=${!previous.current.length} onClick=${() => set(previous.current.pop())}>Undo</button>
       <button class="link" onClick=${reset}>Reset</button>
       <button class="button primary" disabled=${!visible.length} onClick=${publish}>Publish preview (${visible.length})</button>
     </header>
     <main>
-      <section class="library">
-        <p class="note">Playground · Your edits stay in this tab. Try a face match or a tag suggestion. Both use prepared examples, so there’s no model to download.</p>
+      <nav aria-label="Studio">
+        ${nav('library','grid','Photos',photos.length)}
+        ${nav('similar','layers','Similar shots')}
+        ${nav('tags','tag','Tags',tags.length)}
+        ${nav('settings','settings','Settings')}
+        <div class="album-head"><strong>Albums</strong><button class="icon-button" aria-label="New album" title="New album" onClick=${() => albumForm()}>+</button></div>
+        ${data.albums.map(a => html`<button class=${'nav album '+(a === currentAlbum ? 'active' : '')} onClick=${() => navigate('library',a.id)}>
+          <span>${a.title}</span><span class="count">${photos.filter(p => p.album === a.id).length}</span></button>`)}
+      </nav>
+      <section class="library" aria-label="Library">
         ${warning && html`<p role="alert">${warning}</p>`}
-        <div class="tools">
-          <button class="button" aria-pressed=${!settings} onClick=${() => configure(false)}>Library</button>
-          <button class="button" aria-pressed=${settings} onClick=${() => configure(true)}>Settings</button>
-          ${!settings && html`<input type="search" aria-label="Search photos" placeholder="Search captions and tags" value=${query} onInput=${e => search(e.target.value)}/>`}
-        </div>
-        ${settings ? html`<section class="options">
+        ${view === 'tags' && html`<h2>Tags</h2><div class="taglist">${tags.map(t => html`<button class="chip" onClick=${() => {
+          navigate('library'); toggleSmart(false); search(t.name);
+        }}>${t.name} · ${t.count}</button>`)}</div>`}
+        ${view === 'similar' && html`<h2>Similar shots</h2>
+          ${similarGroups.map(indices => {
+            const group = indices.map(i => photos[i]);
+            return html`<section class="card burst"><div class="burst-row">
+              ${group.map(p => html`<button class=${'burst-photo flag-'+p.flag} aria-pressed=${p.flag === 'pick'}
+                title="Keep" onClick=${() => keepBest(group,p)}>
+                <img src=${p.small} alt=${p.description || p.name}/>
+                <span class="burst-label">${p.flag === 'pick' ? 'Keep' : p.flag === 'reject' ? 'Reject' : p.description || p.name}</span>
+              </button>`)}
+            </div></section>`;
+          })}`}
+        ${settings && html`<section class="options">
           <h2>Gallery settings</h2>
           <label>Gallery name <input value=${data.title} maxlength="70" onInput=${e => change(d => { d.title = e.target.value; })}/></label>
           ${toggle('picks','Only publish picks')}
@@ -198,12 +280,30 @@ function App() {
               onClick=${() => change(d => { d.theme = t.id; })}>
               ${t.name}<img src=${(cover || photo).small} alt=""/>
             </button>`)}</div>
-          <p>${THEMES.find(t => t.id === data.theme).description}</p>
-        </section>` : html`
-          ${!results.length && html`<p>No matches. Try “lake” or “June”.</p>`}
-          ${[['paris','A weekend in Paris'],['field-notes','Field Notes']].map(([album,title]) => {
-            const group = results.filter(p => p.album === album);
-            return group.length ? html`<h2>${title}</h2><div class="grid">${group.map(p => html`
+        </section>`}
+        ${view === 'library' && html`
+          <div class="tools">
+            <h2>${currentAlbum?.title || 'Photos'}</h2>
+            ${currentAlbum && html`
+              <button class="icon-button" title="Rename album" onClick=${() => albumForm(currentAlbum)}><${Icon} name="pencil" size=${15}/></button>
+              <button class="button small" aria-label="Move album up" disabled=${albumIndex === 0} onClick=${() => reorder(-1)}>↑</button>
+              <button class="button small" aria-label="Move album down" disabled=${albumIndex === data.albums.length-1} onClick=${() => reorder(1)}>↓</button>`}
+            <span class="muted">${results.length} / ${photos.length}</span>
+            <span class="spacer"/>
+            ${!ranked && html`<select class="control" aria-label="Sort" value=${sort} onChange=${e => sortBy(e.target.value)}>
+              <option value="newest">Newest first</option><option value="oldest">Oldest first</option>
+              <option value="name">File name</option><option value="rating">Rating</option>
+            </select>`}
+            <input type="range" min="90" max="260" step="10" value=${size} aria-label="Thumbnail size" onInput=${e => resize(+e.target.value)}/>
+          </div>
+          <div class="filter-bar">${['all','picks','rejects','hidden','unpublished'].map(id => {
+            const f = FILTERS.find(x => x.id === id);
+            return html`<button class=${'filter-chip '+(filter === id ? 'on':'')} aria-pressed=${filter === id} onClick=${() => filterBy(id)}>${f.label} ${scoped.filter(f.test).length}</button>`;
+          })}</div>
+          ${smart && !query && html`<div class="taglist">${['Friends drinking coffee','Snowy mountains','Pine forest','Lake reflections'].map(q => html`<button class="chip" onClick=${() => search(q)}>${q}</button>`)}</div>`}
+          ${!results.length && html`<p>No photos</p>`}
+          ${groups.map(({title,items:group}) => {
+            return group.length ? html`${title && html`<h2>${title}</h2>`}<div class="grid" style=${{'--size':size+'px'}}>${group.map(p => html`
               <button class=${'tile '+(p.key === key ? 'selected ' : '')+(p.hidden ? 'is-hidden' : '')}
                 aria-label=${[p.description || p.name, p.hidden ? 'Hidden' : p.key === cover?.key ? 'Cover' : '', p.rating ? '★'+p.rating : ''].join(' ')} aria-pressed=${p.key === key} onClick=${() => choose(p.key)}>
                 <img src=${p.small} alt=""/>
@@ -216,15 +316,27 @@ function App() {
       </section>
       <aside ref=${panel}>
         <div class="cover">
-          <button class="link" onClick=${() => window.scrollTo(0,0)}>↑ Library</button>
+          <button class="link" onClick=${() => window.scrollTo(0,0)}>↑ Photos</button>
+          <select class="control" aria-label="Move photo to album" value=${photo.album}
+            onChange=${e => { const album = e.target.value; update([key], p => { p.album = album; }); }}>
+            ${data.albums.map(a => html`<option value=${a.id}>${a.title}</option>`)}
+          </select>
           <button class="button small" disabled=${cover?.key === key || !visible.includes(photo)} onClick=${() => change(d => { d.cover = key; })}>
             ${cover?.key === key ? 'Gallery cover' : visible.includes(photo) ? 'Set as cover' : 'Excluded from preview'}
           </button>
         </div>
-        <${SingleEditor} key=${key} photo=${photo} allPhotos=${photos} tags=${tags} actions=${actions} refs=${refs} presets=${[]} />
+        <${SingleEditor} key=${key} photo=${{...photo, album:data.albums.find(a => a.id === photo.album)?.title}} allPhotos=${photos} tags=${tags} actions=${actions} refs=${refs} presets=${[]} />
       </aside>
     </main>
-    <dialog aria-label="Selected photograph" ref=${large}><button class="button" onClick=${() => large.current.close()}>Close</button>
+    <dialog ref=${albumDialog} aria-label="Album" class="album-dialog">
+      <form onSubmit=${saveAlbum}>
+        <h2>${editing?.id ? 'Rename album' : 'New album'}</h2>
+        <input aria-label="Album title" autofocus required maxlength="54" value=${editing?.title || ''} onInput=${e => editAlbum({...editing,title:e.target.value})}/>
+        <div class="row-actions"><button type="button" class="button" onClick=${() => albumDialog.current.close()}>Cancel</button>
+        <button type="submit" class="button primary" disabled=${!editing?.title.trim()}>Save</button></div>
+      </form>
+    </dialog>
+    <dialog aria-label="Selected photograph"  ref=${large}><button class="button" onClick=${() => large.current.close()}>Close</button>
       <img src=${photo.small} alt=${photo.description}/>
     </dialog>`;
 }

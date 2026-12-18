@@ -28,7 +28,7 @@ export function addPlayground(root, photos) {
   for (const file of ['app.css', 'js/lib.js', 'js/inspector.js', 'js/tag-input.js']) {
     cpSync(join(studio, 'public', file), join(ui, file.replace('js/', '')));
   }
-  for (const file of ['editor.js', 'editor.css', 'location.js', 'downloads.js']) {
+  for (const file of ['editor.js', 'search.js', 'scores.json', 'editor.css', 'location.js', 'downloads.js']) {
     cpSync(join(demo, 'play', file), join(ui, file));
   }
   for (const page of ['play', 'preview']) {
