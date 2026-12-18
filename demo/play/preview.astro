@@ -1,0 +1,88 @@
+---
+import '../styles/global.css';
+import '../styles/fonts.css';
+import '../styles/themes.css';
+import Preview from '../components/Preview.astro';
+import { photos } from '../utils/data';
+---
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="robots" content="noindex"/>
+  <title>Private gallery preview · Lusil</title>
+  <link rel="icon" href="/favicon.svg"/>
+</head>
+<body>
+  <main>
+    <nav><a href="/play/">← Back to Studio</a><span>Private preview · Only in this tab</span></nav>
+    <h1>Publish a preview from Studio to see it here.</h1>
+    <div class="gallery"></div>
+    <template>{photos.map(photo => <Preview metadata={photo} />)}</template>
+    <dialog aria-label="Photograph">
+      <button autofocus>Close</button> <button data-step="-1">Previous</button> <button data-step="1">Next</button>
+      <img alt="" />
+      <p></p><div></div>
+      <small></small>
+    </dialog>
+  </main>
+  <script>
+    import { THEMES } from '../utils/site-themes.mjs';
+    // A reset must also invalidate any previous gallery in the back-forward cache.
+    window.addEventListener('pageshow', event => { if (event.persisted) location.reload(); });
+    const preview = JSON.parse(sessionStorage.getItem('lusil:preview:1') || 'null');
+    const modal = document.querySelector('dialog')!;
+    const grid = document.querySelector('.gallery')!;
+    const tiles = document.querySelector('template')!.content.querySelectorAll<HTMLAnchorElement>('.gallery-link');
+    if (preview && THEMES.some(t => t.id === preview.theme)) {
+      document.documentElement.dataset.theme = preview.theme;
+      document.querySelector('h1')!.textContent = preview.title;
+      const open = (index:number) => {
+        const item = preview.items[index];
+        const tile = grid.children[index];
+        const image = modal.querySelector('img')!;
+        image.src = tile.querySelector('img')!.src;
+        image.alt = tile.querySelector('img')!.alt;
+        modal.querySelector('p')!.textContent = item.caption;
+        modal.querySelector('div')!.textContent = [...item.tags,item.pin].filter(Boolean).join(' · ');
+        modal.querySelector('small')!.textContent = tile.dataset.credit!;
+        modal.dataset.index = String(index);
+        if (!modal.open) modal.showModal();
+      };
+      for (const [i,item] of preview.items.entries()) {
+        const tile = [...tiles].find(t => t.dataset.photoSlug === item.key)!;
+        const img = tile.querySelector('img')!;
+        tile.dataset.credit = img.alt.split(/ — | · /).at(-1) || '';
+        img.alt = item.caption || 'Photograph ' + (i+1);
+        tile.dataset.caption = item.caption;
+        tile.dataset.when = item.pin;
+        tile.href = '#photo';
+        tile.addEventListener('click', event => { event.preventDefault(); open(i); });
+        grid.append(tile);
+      }
+      modal.querySelector('button')!.onclick = () => modal.close();
+      modal.querySelectorAll<HTMLButtonElement>('[data-step]').forEach(button => {
+        button.onclick = () => {
+          const n = preview.items.length;
+          open((Number(modal.dataset.index) + Number(button.dataset.step) + n) % n);
+        };
+      });
+      modal.onkeydown = e => {
+        const n = preview.items.length;
+        if (e.key === 'ArrowLeft' || e.key === 'ArrowRight')
+          open((Number(modal.dataset.index) + (e.key === 'ArrowRight' ? 1 : -1) + n) % n);
+      };
+    }
+  </script>
+</body>
+</html>
+<style>
+  main {width:92%;max-width:1400px;margin:auto;padding-bottom:5rem}
+  nav {display:flex;flex-wrap:wrap;gap:1em;justify-content:space-between;padding:1.5rem 0;border-bottom:1px solid var(--line);font-size:.875rem}
+  h1 {font-size:clamp(2rem,4vw,4rem);margin:1em 0;overflow-wrap:anywhere}
+  dialog {color:var(--ink);background:var(--paper);border:0;max-width:94vw;max-height:92dvh;overflow-wrap:anywhere}
+  dialog::backdrop {background:#000c}
+  dialog img {display:block;max-width:100%;max-height:65dvh;margin:1em auto}
+  button {color:inherit;border:1px solid currentColor;background:none;font:inherit;padding:.45rem .8rem;cursor:pointer}
+  small {display:block;margin-top:1em}
+</style>

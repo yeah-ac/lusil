@@ -47,6 +47,14 @@ try {
     assert.ok(demoPage('themes/' + theme).includes(`data-theme="${theme}"`));
   }
   assert.match(demoPage('map'), /2 photos with location data/);
+  assert.match(demoPage(''), /href="\/play\/"/);
+  assert.match(demoPage('studio'), /href="\/play\/"/);
+  assert.equal((demoPage('preview').match(/class="gallery-link"/g) || []).length, 8);
+  const entry = demoPage('play').match(/<script[^>]+src="([^"]+\.js)"/)?.[1];
+  assert.ok(entry, 'Playground script');
+  const editor = readFileSync(join('starter/dist-demo', entry), 'utf8');
+  assert.match(editor, /lusil:preview:1/);
+  assert.doesNotMatch(editor, /\/api\/|\.onnx|\.wasm|XMLHttpRequest|EventSource|fetch\(/);
   const walkthrough = demoPage('studio');
   assert.doesNotMatch(walkthrough, /127\.0\.0\.1|localhost|\/api\//);
   for (const [, path] of walkthrough.matchAll(/src="(\/studio\/[^"]+)"/g)) {

@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import assert from 'node:assert/strict';
 import { build, preview } from 'astro';
+import { addPlayground } from '../../demo/build.mjs';
 import sharp from 'sharp';
 
 const examples = [
@@ -32,11 +33,11 @@ const site = {
   description: 'Explore six landscapes and a weekend in Paris, then try the Studio decisions behind both albums.',
   url: 'https://demo.lusil.yeah.ac',
   showLocations: true,
-  about: 'Field Notes is the sample gallery from the Lusil Studio guide. The six landscape photographs link to their creators on Unsplash. The Paris portraits are AI-generated. The names, dates and map pins are illustrative.\n\nTry Studio uses example results from the local editor. Changes stay on this page and never affect the public albums.',
+  about: 'Field Notes is the sample gallery from the Lusil Studio guide. The six landscape photographs link to their creators on Unsplash. The Paris portraits are AI-generated. The names, dates and map pins are illustrative.\n\nTry Studio uses example results from the local editor. Edits stay in your tab and never affect the public albums.',
   nav: [
     { label: 'All', href: '/all/' }, { label: 'Albums', href: '/albums/' },
     { label: 'Map', href: '/map/' }, { label: 'Themes', href: '/themes/original/' },
-    { label: 'Try Studio', href: '/studio/' },
+    { label: 'Try Studio', href: '/play/' },
   ],
   links: [{ label: 'About', href: '/about/' }, { label: 'Made with Lusil', href: 'https://lusil.yeah.ac/' }],
   footer: 'Landscapes via Unsplash · Fictional Paris portraits',
@@ -127,7 +128,7 @@ const fieldNotes = readFileSync(layout, 'utf8')
       .site-nav a { opacity: 1 }
       .leaflet-container .photo-popup a.popup-link { color:var(--ink) }
       .photo-popup .popup-date { opacity:.9 }
-      .site-nav a[href="/studio/"] { text-decoration: underline; text-underline-offset: .3em }
+      .site-nav a[href="/play/"] { text-decoration: underline; text-underline-offset: .3em }
       @media (max-width: 700px) {
         .site-header { position:relative }
         .site-nav { width: 100%; gap: .55rem; align-items: center; justify-content:space-between }
@@ -158,6 +159,7 @@ writeFileSync(home, readFileSync(home, 'utf8')
   <style>.demo-albums { display:flex; flex-wrap:wrap; gap:1rem 2rem; margin-bottom:1.75rem; text-underline-offset:.35em }</style>
   {photos.length > 0 && <ul`));
 
+addPlayground(root, photos);
 const options = { root, logLevel: 'warn' };
 await build(options);
 const landing = readFileSync(join(root, 'dist/index.html'), 'utf8');
