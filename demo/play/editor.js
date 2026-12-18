@@ -4,23 +4,23 @@ import { html, Icon, FILTERS, matchesSearch, sortPhotos } from './lib.js';
 import { SingleEditor, shortcutSuggestions } from './inspector.js';
 import { THEMES } from '../utils/site-themes.mjs';
 import { describe } from './search.js';
+import { People, sampleFaces, syncSuggestions, label } from './people.js';
+import { MapView, place } from './location.js';
 import samples from './samples.json';
 
 const draftKey = 'lusil:play:1';
 const publication = 'lusil:preview:1';
-const june = { x: .535, y: .372, w: .105, h: .17 };
 function sample(p, i) {
   const coffee = p.slug === 'coffee';
   const paris = p.id.startsWith('paris/');
-  return {
+  const photo = {
     key: p.slug, id: p.id, name: p.slug + '.jpg', album: p.id.split('/')[0],
     small: p.smallFile, full: p.file, colors: p.colors, status: 'published', overridden: [],
-    description: p.ImageDescription.split(/ — | · /)[0], keywords: coffee ? ['friends'] : p.Keywords,
+    description: p.ImageDescription.split(/ — | · /)[0], keywords: coffee ? ['friends'] : p.Keywords.filter(t => t !== 'Finn'),
     date: p.date, time: p.time, createdAt: p.CreateDate, lat: p.latitude, lng: p.longitude,
     flag: i === 0 ? 'pick' : null, rating: i === 0 ? 5 : 0, analysed: true,
-    faces: coffee ? [{ person: 'June', state: 'suggested', box: june, confidence: 'high' }] : [],
+    faces: sampleFaces(p.slug),
     suggestions: {
-      face: coffee ? [{ tag: 'June', confidence: 'high', box: june }] : [],
       content: coffee ? [
         { tag: 'Paris', score: 1, reasons: ['placename'] },
         { tag: 'France', score: 1, reasons: ['placename'] },
@@ -29,6 +29,8 @@ function sample(p, i) {
     },
     ideas: [{ tag: paris ? (coffee ? 'coffee' : 'river') : 'landscape', score: .8, isNew: true }],
   };
+  syncSuggestions(photo);
+  return photo;
 }
 // Pairs and sets curated from the eight sample frames.
 const similarGroups = [[7,6],[0,3,5],[1,4,2]];
@@ -38,7 +40,18 @@ const fresh = () => ({
   albums: initialAlbums, picks: false, cover: 'coffee', photos: samples.map(sample),
 });
 function restore() {
-  try { return { ...fresh(), ...JSON.parse(sessionStorage.getItem(draftKey)) }; }
+  try {
+    const draft = { ...fresh(), ...JSON.parse(sessionStorage.getItem(draftKey)) };
+    for (const p of draft.photos) {
+      if (!['coffee','seine'].includes(p.key) || p.faces.length === 4) continue;
+      const previous = p.faces[0];
+      p.faces = sampleFaces(p.key);
+      if (previous) Object.assign(p.faces[0],{person:previous.person,state:previous.state});
+      if (p.key === 'seine' && p.keywords.includes('Finn')) label(p,p.faces[3],'name','Finn');
+      syncSuggestions(p);
+    }
+    return draft;
+  }
   catch { return fresh(); }
 }
 
@@ -90,7 +103,7 @@ function App() {
   const photos = data.photos;
   const photo = photos.find(p => p.key === key);
   const tags = [...new Set(photos.flatMap(p => p.keywords))].map(name =>
-    ({ name, count: photos.filter(p => p.keywords.includes(name)).length, person: name === 'June' }));
+    ({ name, count: photos.filter(p => p.keywords.includes(name)).length, person: photos.some(p=>p.faces.some(f=>f.person===name)) }));
   const visible = photos.filter(p => !p.hidden && (!data.picks || p.flag === 'pick'));
   const cover = visible.find(p => p.key === data.cover) || visible[0];
   const scoped = photos.filter(p => !currentAlbum || p.album === currentAlbum.id);
@@ -134,13 +147,24 @@ function App() {
     }
     p.ideas = p.ideas.filter(i => !names.includes(i.tag));
   }
-  function nameFace(p, name) {
-    const face = p.faces[0];
-    if (face.state === 'named') p.keywords = p.keywords.filter(t => t !== face.person);
-    face.state = name ? 'named' : 'ignored';
-    face.person = name;
-    if (name && !p.keywords.includes(name)) p.keywords.push(name);
-    removeIdeas(p, ['June']);
+  function applyFaces(list,action,name) {
+    change(d => {
+      for (const p of d.photos) {
+        for (const f of list) {
+          const face = p.faces[f.group];
+          if (!face) continue;
+          if (p.key === f.key) {
+            label(p,face,action,name);
+            p.status = 'modified';
+          } else if (action === 'name' && f.state === 'unknown' && face.state === 'unknown' && !face.reviewed) {
+            // Use only paired sample crops. Never reinstate a declined match.
+            face.person = name.trim();
+            face.state = 'suggested';
+            syncSuggestions(p);
+          }
+        }
+      }
+    });
   }
   function choose(id) {
     select(id);
@@ -154,12 +178,12 @@ function App() {
         case 'setDescription': p.description = op.value.trim(); break;
         case 'setHidden': p.hidden = op.value; break;
         case 'addTags':
-          if (p.faces.length && op.tags.includes('June')) nameFace(p, 'June');
+          for (const f of p.faces) if (f.state === 'suggested' && op.tags.includes(f.person)) label(p,f,'name',f.person);
           p.keywords = [...new Set([...p.keywords, ...op.tags])];
           removeIdeas(p, op.tags);
           break;
         case 'removeTags':
-          if (p.faces.length && op.tags.includes(p.faces[0].person)) nameFace(p, null);
+          for (const f of p.faces) if (op.tags.includes(f.person)) label(p,f,'clear');
           p.keywords = p.keywords.filter(t => !op.tags.includes(t));
           break;
         case 'clearLocation':
@@ -168,14 +192,17 @@ function App() {
           break;
         case 'setLocation':
           p.lat = op.lat; p.lng = op.lng;
-          p.suggestions.content = ['Paris', 'France'].filter(tag => !p.keywords.includes(tag))
+          p.suggestions.content = place(p.lat,p.lng).split(', ').filter(tag => /^[A-Z]/.test(tag) && !p.keywords.includes(tag))
             .map(tag => ({ tag, score: 1, reasons: ['placename'] }));
           break;
       }
     }),
-    labelFace: (id, box, action, person) => update([id], p => nameFace(p, action === 'name' ? person : null)),
+    labelFace: (id, box, action, person) => {
+      const face = photos.find(p=>p.key===id).faces.find(f=>f.box.x===box.x);
+      applyFaces([{...face,key:id}],action,person);
+    },
     dismiss: (keys, names) => update(keys, p => {
-      if (p.faces[0]?.state === 'suggested' && names.includes('June')) nameFace(p, null);
+      for (const f of p.faces) if (f.state === 'suggested' && names.includes(f.person)) label(p,f,'reject');
       removeIdeas(p, names);
     }),
     flag: (keys, flag) => update(keys, p => { p.flag = flag; }),
@@ -190,7 +217,7 @@ function App() {
   };
   useEffect(() => {
     function keyboard(e) {
-      if (e.target.closest('input,textarea,select') || e.ctrlKey || e.metaKey || e.altKey || settings || albumDialog.current.open) return;
+      if (e.target.closest('input,textarea,select,.leaflet-container') || e.ctrlKey || e.metaKey || e.altKey || settings || albumDialog.current.open) return;
       const k = e.key.toLowerCase();
       if (k === 'arrowright' || k === 'arrowleft') actions.step(k === 'arrowright' ? 1 : -1);
       if (large.current.open) return;
@@ -209,7 +236,7 @@ function App() {
       // Only carry the fields shown to the visitor into the preview.
       const items = visible.map(p => ({
         key: p.key, album:p.album, caption: data.captions ? p.description : '', tags: data.tags ? p.keywords : [],
-        pin: data.pins && p.lat != null ? 'Paris, France' : '',
+        pin: data.pins ? place(p.lat,p.lng) : '',
       }));
       const albums = data.albums.filter(a => items.some(item => item.album === a.id));
       const order = album => albums.findIndex(a => a.id === album);
@@ -244,6 +271,8 @@ function App() {
     <main>
       <nav aria-label="Studio">
         ${nav('library','grid','Photos',photos.length)}
+        ${nav('people','person','People',new Set(photos.flatMap(p=>p.faces.map(f=>f.person)).filter(Boolean)).size)}
+        ${nav('map','map','Map')}
         ${nav('similar','layers','Similar shots')}
         ${nav('tags','tag','Tags',tags.length)}
         ${nav('settings','settings','Settings')}
@@ -253,6 +282,9 @@ function App() {
       </nav>
       <section class="library" aria-label="Library">
         ${warning && html`<p role="alert">${warning}</p>`}
+        ${view === 'people' && html`<${People} photos=${photos} apply=${applyFaces} select=${select}
+          show=${name=>{navigate('library');toggleSmart(false);search(name);}}/>`}
+        ${view === 'map' && html`<${MapView} photos=${photos} photo=${photo} select=${select} actions=${actions}/>`}
         ${view === 'tags' && html`<h2>Tags</h2><div class="taglist">${tags.map(t => html`<button class="chip" onClick=${() => {
           navigate('library'); toggleSmart(false); search(t.name);
         }}>${t.name} · ${t.count}</button>`)}</div>`}

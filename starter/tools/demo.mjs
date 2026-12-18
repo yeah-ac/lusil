@@ -72,7 +72,7 @@ if (!process.argv.includes('--check') && !process.argv.includes('--export')) {
   }));
 }
 // The two generated portraits used to capture the real Studio walkthrough.
-// Only the published JPEGs are included, never face boxes, embeddings or originals.
+// Only published JPEGs are imported. The playground defines its own sample crops.
 mkdirSync(join(root, 'public/paris'));
 for (const [slug, caption, minute, latitude, longitude] of [
   ['seine', 'Four friends beside the Seine', '00', 48.861, 2.315],

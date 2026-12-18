@@ -65,7 +65,7 @@ try {
     const row = scores[phrase];
     assert.equal(keys[row.indexOf(Math.max(...row))],key);
   }
-  for (const label of ['Similar shots','Rename album','Move album up','Describe']) assert.ok(editor.includes(label), label);
+  for (const label of ['Similar shots','Rename album','Move album up','Describe','Unnamed faces','Search places or coordinates','Fit all']) assert.ok(editor.includes(label), label);
   assert.match(demoPage('preview'), />Before<.*>After</s);
   const walkthrough = demoPage('studio');
   assert.doesNotMatch(walkthrough, /127\.0\.0\.1|localhost|\/api\//);
