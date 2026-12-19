@@ -69,7 +69,7 @@ try {
   assert.match(demoPage('preview'), />Before<.*>After</s);
   assert.ok(!existsSync('starter/dist-demo/studio'));
   assert.ok(!readFileSync('starter/dist-demo/sitemap.xml','utf8').includes('/studio/'));
-  const redirects = readFileSync('starter/dist-demo/_redirects','utf8').trim().split('\n');
+  const redirects = readFileSync('starter/dist-demo/_redirects','utf8').trim().split(/\r?\n/);
   for (const path of ['/studio', '/studio/', '/studio/index.html']) {
     assert.ok(redirects.includes(`${path} /play/ 301`),path);
   }
