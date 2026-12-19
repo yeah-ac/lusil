@@ -1,4 +1,4 @@
-import { destinations } from '../demo/play/destinations.mjs';
+import { destinations, chapters, resolveBookmark } from '../demo/play/destinations.mjs';
 import { verifyStudio } from './verify-studio.mjs';
 import { template } from './template.mjs';
 import assert from 'node:assert/strict';
@@ -49,7 +49,6 @@ try {
   }
   assert.match(demoPage('map'), /2 photos with location data/);
   assert.match(demoPage(''), /href="\/play\/"/);
-  assert.match(demoPage('studio'), /href="\/play\/"/);
   assert.equal((demoPage('preview').match(/class="gallery-link"/g) || []).length, 8);
   const entry = demoPage('play').match(/<script[^>]+src="([^"]+\.js)"/)?.[1];
   assert.ok(entry, 'Playground script');
@@ -68,10 +67,28 @@ try {
   }
   for (const label of ['Similar shots','Rename album','Move album up','Describe','Unnamed faces','Search places or coordinates','Fit all']) assert.ok(editor.includes(label), label);
   assert.match(demoPage('preview'), />Before<.*>After</s);
-  const walkthrough = demoPage('studio');
-  assert.doesNotMatch(walkthrough, /127\.0\.0\.1|localhost|\/api\//);
-  for (const [, path] of walkthrough.matchAll(/src="(\/studio\/[^"]+)"/g)) {
-    assert.ok(existsSync(join('starter/dist-demo', path)), path);
+  assert.ok(!existsSync('starter/dist-demo/studio'));
+  assert.ok(!readFileSync('starter/dist-demo/sitemap.xml','utf8').includes('/studio/'));
+  const redirects = readFileSync('starter/dist-demo/_redirects','utf8').trim().split('\n');
+  for (const path of ['/studio', '/studio/', '/studio/index.html']) {
+    assert.ok(redirects.includes(`${path} /play/ 301`),path);
+  }
+  for (const rule of redirects) {
+    const [, target, status] = rule.split(' ');
+    assert.equal(status, '301');
+    const url = new URL(target,'https://demo.lusil.yeah.ac');
+    assert.equal(url.pathname,'/play/');
+    if (url.search) assert.ok(Object.hasOwn(destinations,url.searchParams.get('view')),target);
+  }
+  assert.deepEqual(chapters, {
+    import: 'album', review: 'review', people: 'june', suggestions: 'suggestions',
+    describe: 'describe', themes: 'themes', publish: 'publish',
+  });
+  for (const [chapter,view] of Object.entries(chapters)) {
+    const url = new URL(`https://demo.lusil.yeah.ac/play/#${chapter}`);
+    assert.ok(resolveBookmark(url));
+    assert.ok(Object.hasOwn(destinations,view));
+    assert.equal(url.href,`https://demo.lusil.yeah.ac/play/?view=${view}`);
   }
   for (const file of ['index.html','docs/index.html','docs/guide.js', 'screenshots.js', 'viewer.css','style.css','favicon.svg','sitemap.xml','404.html','robots.txt','_headers']) assert.ok(existsSync('dist/site/' + file));
   const homepage = readFileSync('dist/site/index.html', 'utf8');
@@ -86,8 +103,8 @@ try {
       assert.ok(Object.hasOwn(destinations,view),href);
       linkedViews.add(view);
     }
-    const html = demoPage(pathname);
-    if (hash) assert.ok(html.includes(`data-step="${hash.slice(1)}"`), href);
+    demoPage(pathname);
+    if (pathname === '/play/') assert.equal(hash, '', href);
   }
   assert.deepEqual(linkedViews,new Set(Object.keys(destinations)));
   for (const [, id] of guide.matchAll(/href="#([^"]+)"/g)) {

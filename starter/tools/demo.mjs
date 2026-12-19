@@ -71,7 +71,7 @@ if (!process.argv.includes('--check') && !process.argv.includes('--export')) {
     }
   }));
 }
-// The two generated portraits used to capture the real Studio walkthrough.
+// The two generated portraits shared by the guide and playground.
 // Only published JPEGs are imported. The playground defines its own sample crops.
 mkdirSync(join(root, 'public/paris'));
 for (const [slug, caption, minute, latitude, longitude] of [
@@ -101,13 +101,8 @@ writeFileSync(join(root, 'src/data/studio.json'), JSON.stringify({
   flags: { [photos[0].smallFile]: 'pick', [photos.at(-1).smallFile]: 'pick' },
   ratings: { [photos[0].smallFile]: 5, [photos.at(-1).smallFile]: 4 },
 }));
-for (const page of ['studio.astro', 'themes/[theme].astro']) {
-  cpSync(join(demo, page), join(root, 'src/pages', page));
-}
-const website = join(source, '../website');
-cpSync(join(website, 'studio'), join(root, 'public/studio/images'), { recursive: true });
-cpSync(join(website, 'screenshots.js'), join(root, 'public/studio/screenshots.js'));
-cpSync(join(website, 'viewer.css'), join(root, 'public/studio/viewer.css'));
+cpSync(join(demo, 'themes/[theme].astro'), join(root, 'src/pages/themes/[theme].astro'));
+cpSync(join(demo, '_redirects'), join(root, 'public/_redirects'));
 
 writeFileSync(join(root, 'src/data/photos.json'), JSON.stringify(photos));
 // Customise only the disposable Field Notes layout. Its social images all

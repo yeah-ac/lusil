@@ -6,7 +6,7 @@ import { THEMES } from '../utils/site-themes.mjs';
 import { describe } from './search.js';
 import { People, sampleFaces, syncSuggestions, label } from './people.js';
 import { MapView, place } from './location.js';
-import { destinations } from './destinations.mjs';
+import { destinations, resolveBookmark } from './destinations.mjs';
 import samples from './samples.json';
 
 const draftKey = 'lusil:play:1';
@@ -56,7 +56,9 @@ function restore() {
   catch { return fresh(); }
 }
 
-const route = new URLSearchParams(location.search).get('view');
+const entryUrl = new URL(location.href);
+if (resolveBookmark(entryUrl)) history.replaceState(history.state, '', entryUrl);
+const route = entryUrl.searchParams.get('view');
 const entry = Object.hasOwn(destinations, route) ? destinations[route] : {};
 
 function App() {
