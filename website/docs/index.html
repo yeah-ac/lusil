@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Learn how to use Lusil Studio, from importing a shoot to publishing your gallery and backing up your originals."><title>Studio guide · Lusil</title><link rel="canonical" href="https://lusil.yeah.ac/docs/">
+<meta name="description" content="Run Lusil Studio on your computer, turn edited JPEGs into albums and publish your gallery with GitHub and Cloudflare Pages."><title>Studio guide · Lusil</title><link rel="canonical" href="https://lusil.yeah.ac/docs/">
 <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><meta property="og:title" content="Studio guide · Lusil"><meta property="og:type" content="website">
 <meta property="og:url" content="https://lusil.yeah.ac/docs/"><meta property="og:description" content="Curate photographs locally in Lusil Studio and publish a static site on your own domain.">
 <meta property="og:image" content="https://lusil.yeah.ac/studio/library.webp">
@@ -26,6 +26,7 @@
       <label hidden>Find a topic<input type="search" placeholder="Search the guide"></label>
       <nav aria-label="Guide contents">
         <strong>Start here</strong>
+        <a href="#workflow">After a shoot</a>
         <a href="#install">Installation</a>
         <a href="#studio">Your first album</a>
         <a href="#importing">Folders and phones</a>
@@ -41,6 +42,7 @@
         <strong>Go live</strong>
         <a href="#themes">Themes and site details</a>
         <a href="#publish">Preview and publish</a>
+        <a href="#cloudflare">Cloudflare Pages</a>
         <strong>Look after your gallery</strong>
         <a href="#backup">Backups and XMP</a>
         <a href="#storage">Storage and capacity</a>
@@ -54,21 +56,30 @@
   </aside>
   <article id="guide">
     <h1>Studio guide</h1>
-    <p class="lead">Start with a few photos from one shoot. By the end you’ll have an album you can share and a backup of the files you want to keep.</p>
-    <p><a href="https://demo.lusil.yeah.ac/play/">Try Studio with eight sample photos ↗</a> Pick a cover, edit a caption and publish a private preview in this tab. The face and tag suggestions are ready to try without downloading any models.</p>
-    <p>Already set up? <a href="#studio">Make an album</a>, <a href="#publish">publish a change</a> or <a href="#help">find a fix</a>.</p>
-    <figure>
+    <p class="lead">Lusil Studio runs on your computer. We recommend <a href="#cloudflare">Cloudflare Pages</a> with GitHub to keep your gallery online, even when your computer is off.</p>
+    <section id="workflow" tabindex="-1">
+      <h2>Where Lusil fits after a shoot</h2>
+      <p>Say you come home with 300 frames and want to share twelve. Back up your originals and edit the keepers in Lightroom, Capture One or the editor you already use. Export those twelve as JPEGs. This is where Lusil comes in.</p>
+      <ol>
+        <li><strong>On your computer</strong>, open Studio in a browser. Import the JPEGs into an album, pick the opening frame, write captions and check names and locations. Keep your RAW files and catalogue in your usual backup routine.</li>
+        <li><strong>In the local gallery</strong>, see how the album reads from start to finish. You can try a different theme or take a frame out before anyone sees it.</li>
+        <li><strong>When you publish</strong>, Studio sends your selected changes to your private GitHub repository. Cloudflare Pages builds the public gallery from that copy. Visitors see the photographs and pages you publish. The editor stays on your machine.</li>
+      </ol>
+      <p><a href="https://demo.lusil.yeah.ac/play/">Try Studio with eight sample photos ↗</a> Pick a cover, edit a caption and publish a private preview in this tab. The face and tag suggestions are ready to try without downloading any models.</p>
+      <p><a href="#install">Set up your gallery</a> or go straight to <a href="#cloudflare">Cloudflare Pages</a>.</p>
+      <figure>
         <a href="/studio/library.webp"><img src="/studio/library.webp" width="1440" height="880" fetchpriority="high" alt="Enlarge screenshot. The photo library with snow.jpg selected and its inspector on the right"></a>
         <figcaption>Select a photograph to see its tags, caption and location. Open any screenshot in this guide for a closer look.</figcaption>
-    </figure>
+      </figure>
+    </section>
     <section id="install" tabindex="-1">
       <h2>Set up your gallery</h2>
-      <p>You’ll need <a href="https://nodejs.org/">Node.js 24</a>, <a href="https://git-scm.com/">Git</a> and a GitHub account. If you already have a Lusil gallery, open its folder and skip to <a href="#updates">updating Studio</a>.</p>
+      <p>You’ll need <a href="https://nodejs.org/">Node.js 24</a>, <a href="https://git-scm.com/">Git</a> and a GitHub account. You’ll need a <a href="https://dash.cloudflare.com/">Cloudflare account</a> when you’re ready to publish. A custom domain is optional. If you already have a Lusil gallery, open its folder and skip to <a href="#updates">updating Studio</a>.</p>
       <ol>
         <li>On <a href="https://github.com/yeah-ac/lusil-starter">Lusil Starter</a>, choose <strong>Use this template</strong> and create a private repository. Call it <code>my-gallery</code> if you’d like to follow along.</li>
         <li>Clone your copy with GitHub Desktop or Git. Open a terminal in the folder that contains <code>package.json</code>. Run each command in turn.</li>
       </ol>
-      <pre><code>npm install --save-exact @lusil/studio@latest
+      <pre><code>npm install
 npm run setup
 npm run dev</code></pre>
       <p>When setup asks for your public address, you can leave it blank. Leave coordinates off for now. Save your answers, then start the development server with the last command.</p>
@@ -241,19 +252,17 @@ showLocations: false,</code></pre>
     <section id="publish" tabindex="-1">
       <h2>Publish your first gallery</h2>
       <h3>Check the build locally</h3>
-      <p>Save your edits. In a terminal at the root of your gallery, run the build first. If it finishes successfully, start the preview.</p>
+      <p>Save your edits. Keep Studio running and open a second terminal at the root of your gallery. Run the build first. If it finishes successfully, start the preview.</p>
       <pre><code>npm run build
 npm run preview</code></pre>
       <p>Open the printed address. Follow an album link, a tag and an individual photo. Check the captions and locations. <strong>Open Studio</strong> disappears in this preview because visitors only get the static site. Press <kbd>Ctrl</kbd> + <kbd>C</kbd> in the terminal to stop it.</p>
-      <h3>Choose a host</h3>
-      <p>For a manual deployment, upload only the contents of <code>dist/</code>. The build can include visible local photos that you haven’t committed yet. Check the entire preview before uploading.</p>
-      <p>For automatic deployments, connect your private gallery repository to a static host. Use the gallery repository root, Node.js 24, build command <code>npm run build</code> and output folder <code>dist</code>. Add your domain in the host’s dashboard and check that it matches your config.</p>
+      <p>The preview can include local photos you haven’t committed. Check the selection in Studio before pushing. If you already connected Cloudflare, the next push to <code>main</code> can make your changes public.</p>
       <h3>Send the changes</h3>
-      <p>Commit your setup files separately with Git, including <code>site.config.mjs</code>, <code>package.json</code> and <code>package-lock.json</code>. Studio’s Publish dialog handles the photos and gallery data. Keep originals, secrets and local settings out of Git.</p>
+      <p>Use GitHub Desktop or Git to commit and push <code>site.config.mjs</code> and any changed <code>package.json</code> and <code>package-lock.json</code> files to <code>main</code>. Studio’s Publish dialog handles the photos and gallery data. Keep originals, secrets and local settings out of Git.</p>
       <ol>
         <li>In Studio, click <strong>Publish</strong>. Expand the album and check the thumbnails. New hidden, rejected or conflicting files are left unchecked by default.</li>
         <li>Review warnings and write a short message such as “Add six photographs from the lake”. With a remote branch configured, leave <strong>Push</strong> on and click <strong>Commit and push</strong>.</li>
-        <li>Wait for the host’s build to finish. Open your own domain in a private window and check one of the new photos.</li>
+        <li>Check that your commit appears on GitHub. For your first deployment, <a href="#cloudflare">connect the gallery to Cloudflare Pages</a>. If you’ve already connected it, check the latest build under <strong>Deployments</strong>.</li>
       </ol>
       <figure>
         <a href="/studio/publish.webp"><img src="/studio/publish.webp" width="760" height="350" loading="lazy" alt="Enlarge screenshot. Publish dialog with six new photos selected and the push option checked"></a>
@@ -265,6 +274,41 @@ npm run preview</code></pre>
         <figcaption>Visit <a href="https://demo.lusil.yeah.ac/">Field Notes</a> to see both albums together.</figcaption>
       </figure>
       <p><a href="https://demo.lusil.yeah.ac/play/?view=publish">Choose what to publish ↗</a></p>
+    </section>
+    <section id="cloudflare" tabindex="-1">
+      <h2>Publish with Cloudflare Pages</h2>
+      <p><strong>Recommended setup</strong> · Connect your own gallery repository once. Cloudflare will build it again whenever you push to <code>main</code>. Start with the included <code>pages.dev</code> address and add your domain when you’re ready.</p>
+      <h3>Connect GitHub</h3>
+      <ol>
+        <li>Finish the <a href="#publish">first push</a>. Open the <a href="https://dash.cloudflare.com/">Cloudflare dashboard</a> and choose <strong>Workers &amp; Pages → Create application</strong>.</li>
+        <li>Near the bottom, follow the link for <strong>Pages</strong>. It may say <strong>Get started</strong> or <strong>Continue to Pages</strong>. Choose <strong>Import an existing Git repository</strong>.</li>
+        <li>Connect GitHub and grant access to your private gallery. Select your copy, for example <code>my-gallery</code>. The <code>yeah-ac/lusil</code> repository builds the product website. Your photographs belong in your own repository.</li>
+      </ol>
+      <h3>Set the build options</h3>
+      <p>Choose a project name. These settings assume you created your repository from <a href="https://github.com/yeah-ac/lusil-starter">Lusil Starter</a> and <code>package.json</code> is at the top level.</p>
+      <dl class="pages-settings">
+        <dt>Production branch</dt><dd><code>main</code></dd>
+        <dt>Framework preset</dt><dd>Astro</dd>
+        <dt>Root directory</dt><dd>Leave blank</dd>
+        <dt>Build command</dt><dd><code>npm run build</code></dd>
+        <dt>Build output directory</dt><dd><code>dist</code></dd>
+        <dt>Node.js version</dt><dd>24, from <code>.node-version</code></dd>
+      </dl>
+      <p>Pages installs dependencies before running the build. If you need a version override, set <code>NODE_VERSION</code> to <code>24</code> under <strong>Settings → Variables and Secrets</strong>. Use the same version for preview builds.</p>
+      <p><strong>Seeing a Deploy command?</strong> If Cloudflare suggests <code>npx wrangler deploy</code>, you’re creating a Worker. Go back to the Pages link. Build watch paths control which changes trigger a build. Put <code>dist</code> in <strong>Build output directory</strong> on Pages.</p>
+      <h3>Check the live gallery</h3>
+      <p>Choose <strong>Save and Deploy</strong>. Once the build succeeds, open the assigned address in a private browser window. Check the album, open a photograph and look at the caption and location. A private GitHub repository can serve a public website. The <strong>Open Studio</strong> button only appears locally.</p>
+      <h3 id="domain">Use your own domain</h3>
+      <ol>
+        <li>To keep your <code>pages.dev</code> address, skip to step 3. Otherwise, in the Pages project, open <strong>Custom domains → Set up a custom domain</strong>. Enter your hostname, for example <code>photos.example.com</code>.</li>
+        <li>Confirm the DNS record Cloudflare offers. If another provider manages your subdomain, add the CNAME there after you’ve added the hostname in Pages. Point it to your assigned <code>your-project.pages.dev</code> hostname. For a root domain like <code>example.com</code>, Cloudflare must manage the domain’s nameservers. Wait for the domain to become active and check HTTPS.</li>
+        <li>In <code>site.config.mjs</code>, set <code>url</code> to the address visitors should use, such as <code>https://photos.example.com</code>, without a trailing slash. Commit and push that file with Git so the sitemap and link previews use the right address.</li>
+      </ol>
+      <h3>Publish the next shoot</h3>
+      <p>Open the same gallery folder, run <code>npm run dev</code> and click <strong>Open Studio</strong>. Add the new JPEGs, check the album and choose <strong>Publish → Commit and push</strong>. In Cloudflare, check that the latest production deployment matches your commit. Open the live album on your phone before sending the link.</p>
+      <p>If the site hasn’t changed, check the repository and production branch, then read the first error in the deployment log. If the gallery is missing from the repository picker, check which repositories the Cloudflare GitHub app can access.</p>
+      <p>Cloudflare’s guides cover <a href="https://developers.cloudflare.com/pages/get-started/git-integration/">connecting Git</a>, <a href="https://developers.cloudflare.com/pages/configuration/build-configuration/">build settings</a>, <a href="https://developers.cloudflare.com/pages/configuration/build-image/">Node versions</a> and <a href="https://developers.cloudflare.com/pages/configuration/custom-domains/">custom domains</a>.</p>
+      <p>Using a different static host? Upload only the contents of <code>dist/</code> after checking your local production preview.</p>
     </section>
     <section id="backup" tabindex="-1">
       <h2>Keep a second copy</h2>

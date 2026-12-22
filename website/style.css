@@ -123,3 +123,11 @@ aside button[aria-expanded=true]::after { content:'−' }
   .manual h1 { font-size:36px }
   .manual aside:has(button[hidden]) { position:static; max-height:none }
 }
+.manual .pages-settings { margin:1.5rem 0; gap:0; border-top:1px solid var(--line); font-size:1rem }
+.pages-settings dt,.pages-settings dd { padding:.65rem 0; border-bottom:1px solid var(--line) }
+.pages-settings dt { padding-right:.8rem; font-weight:550 }
+@media(max-width:520px) {
+  .manual .pages-settings { grid-template-columns:1fr }
+  .pages-settings dt { border:0; padding-bottom:0 }
+  .pages-settings dd { padding-top:.15rem }
+}
