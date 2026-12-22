@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 /**
@@ -77,9 +78,17 @@ export function buildXmp(photo, { people = new Set(), faces = [] } = {}) {
 /** Writes the sidecar if its content changed (ignoring the timestamp). Returns true if written. */
 export function writeSidecar(originalPath, xml) {
   if (!existsSync(originalPath)) return false;
-  const path = `${originalPath}.xmp`;
-  const strip = (s) => s.replace(/xmp:MetadataDate="[^"]*"/, '');
+  let path = `${originalPath}.xmp`;
+  const sign = text => createHash('sha256').update(text).digest('hex');
+  const owned = path => {
+    if (!existsSync(path)) return true;
+    const [content, digest, extra] = readFileSync(path, 'utf8').split('\n<!-- Lusil sha256 ');
+    return extra === undefined && digest === sign(content) + ' -->';
+  };
+  if (!owned(path)) path = originalPath + '.lusil.xmp';
+  if (!owned(path)) return false;
+  const strip = (s) => s.split('\n<!-- Lusil sha256 ')[0].replace(/xmp:MetadataDate="[^"]*"/, '');
   if (existsSync(path) && strip(readFileSync(path, 'utf-8')) === strip(xml)) return false;
-  writeFileSync(path, xml);
+  writeFileSync(path, xml + '\n<!-- Lusil sha256 ' + sign(xml) + ' -->');
   return true;
 }

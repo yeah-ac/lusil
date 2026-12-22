@@ -99,12 +99,6 @@ export function SetupDialog({ assets, focus, project, onClose, toast }) {
   const total = toGet.reduce((s, a) => s + a.size, 0);
   const running = busy(assets).length > 0;
   const allDone = assets.every((a) => a.installed);
-  const toggle = (id) => {
-    const next = new Set(picked);
-    next.has(id) ? next.delete(id) : next.add(id);
-    setPicked(next);
-  };
-
   return html`
     <${Modal}
       title="Set up Lusil Studio"
@@ -116,27 +110,24 @@ export function SetupDialog({ assets, focus, project, onClose, toast }) {
           <${Icon} name="download" size=${15} /> Download${total ? ` ${mb(total)}` : ''}
         </button>`}`}
     >
-      <p class="setup-lead">Faces, similar photos and image search run on this computer and need a one-time download. Nothing is uploaded.</p>
-      <ul class="setup-list">
-        ${assets.map((a) => {
-          const active = a.state === 'downloading' || a.state === 'queued';
-          return html`
-            <li key=${a.id} class="setup-item ${a.installed ? 'is-done' : ''}">
-              <label class="setup-pick">
-                ${a.installed
-                  ? html`<span class="setup-check"><${Icon} name="check" size=${14} /></span>`
-                  : html`<input type="checkbox" checked=${picked.has(a.id) || active} disabled=${active} onChange=${() => toggle(a.id)} />`}
-                <span class="setup-text">
-                  <strong>${a.label}</strong>
-                  <span class="setup-uses">${a.uses.map((u) => html`<span class="chip-soft" key=${u}>${u}</span>`)}</span>
-                  ${a.state === 'error' && html`<span class="error-text small">${a.message}</span>`}
-                </span>
-              </label>
-              <span class="setup-side">
-                ${active ? html`<${AssetProgress} asset=${a} />` : html`<span class="muted small">${a.installed ? 'Downloaded' : mb(a.size)}</span>`}
-              </span>
-            </li>`;
-        })}
-      </ul>
+      <p class="setup-lead">Choose the tools you want to use on this computer. Your photographs stay here.</p>
+      <${DownloadGroups} assets=${assets} picked=${picked} setPicked=${setPicked} toast=${toast} />
     <//>`;
+}
+
+export function DownloadGroups({assets,picked,setPicked,toast}) {
+  const groups = [['Library and portrait tools',assets.filter(a=>a.recommended)],['Visual search and suggestions',assets.filter(a=>!a.recommended&&a.id!=='portrait')]];
+  return html`<ul class="setup-list">${groups.map(([label,items])=>{
+    if(!items.length) return null;
+    const pending=items.filter(a=>!a.installed&&!busy([a]).length);
+    const ids=pending.map(a=>a.id);
+    const checked=ids.every(id=>picked?.has(id));
+    const size=mb(pending.reduce((sum,a)=>sum+a.size,0));
+    return html`<li class="setup-item" key=${label}><label class="setup-pick">
+      ${picked&&ids.length>0&&html`<input type="checkbox" checked=${checked} onChange=${()=>setPicked(new Set(checked?[...picked].filter(id=>!ids.includes(id)):[...picked,...ids]))} />`}
+      <span class="setup-text"><strong>${label}</strong><span class="muted small">${items.filter(a=>!a.installed).map(a=>a.label).join(' · ')}</span>
+      ${items.filter(a=>a.state==='error').map(a=>html`<span class="error-text">${a.message}</span>`)}
+      ${busy(items).map(a=>html`<${AssetProgress} asset=${a} />`)}</span></label>
+      <span class="setup-side">${!ids.length?busy(items).length?'':'Downloaded':picked?size:html`<button class="button small" onClick=${()=>download(ids,toast)}>Download ${size}</button>`}</span></li>`;
+  })}</ul>`;
 }

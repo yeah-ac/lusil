@@ -7,7 +7,7 @@
   "scripts": {
     "deploy:demo": "starter/node_modules/.bin/wrangler deploy --config wrangler.demo.jsonc",
     "bootstrap": "npm ci --prefix starter && npm ci --prefix packages/studio",
-    "test": "npm test --prefix starter && npm run check --prefix starter && node starter/tools/demo.mjs --check",
+    "test": "node --test packages/studio/test/develop.test.mjs && npm test --prefix starter && npm run check --prefix starter && node starter/tools/demo.mjs --check",
     "build": "node scripts/site.mjs && node starter/tools/demo.mjs --export",
     "packages": "node scripts/packages.mjs",
     "verify": "npm test && npm run build && npm run packages && node scripts/verify.mjs"

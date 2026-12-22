@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { createDefaultAdapter } from './lib/default-adapter.mjs';
 /**
  * The site build's image step, with the same pipeline Studio uses (lib/images.mjs):
  *
@@ -14,7 +15,7 @@
  */
 import { relative, resolve } from 'node:path';
 import { loadConfig } from './lib/config.mjs';
-import { createImagePipeline, processAllOriginals, writePhotos } from './lib/images.mjs';
+import { processAllOriginals, writePhotos } from './lib/images.mjs';
 
 const args = process.argv.slice(2);
 const flag = (name) => {
@@ -29,15 +30,7 @@ if (!['all', 'images', 'metadata'].includes(step)) {
 }
 
 const config = await loadConfig(root, { adapter: false });
-const pipeline = createImagePipeline({
-  root,
-  publicDir: config.publicDir,
-  originalsDir: config.originalsDir,
-  display: config.defaultPipeline.display,
-  thumb: config.defaultPipeline.thumb,
-  locale: config.locale,
-  showLocations: config.showLocations,
-});
+const pipeline = createDefaultAdapter(config);
 const short = (path) => relative(root, path) || '.';
 const progress = process.stdout.isTTY
   ? (line) => process.stdout.write(`\r  ${line}`.padEnd(80))

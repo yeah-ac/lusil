@@ -1,3 +1,4 @@
+import { currentRender } from './workroom.mjs';
 import { createImagePipeline } from './images.mjs';
 
 /**
@@ -28,12 +29,13 @@ export function createDefaultAdapter(config) {
   });
   return {
     name: 'default',
+    thumbDir: pipeline.thumbDir,
     formatDate: pipeline.formatDate,
     key: pipeline.key,
     rel: pipeline.rel,
     previewPath: pipeline.previewPath,
     outputs: pipeline.outputs,
-    processOriginal: pipeline.processOriginal,
+    processOriginal: (rel, opts) => pipeline.processOriginal(rel, { ...opts, source: currentRender(config, rel) }),
     describe: pipeline.describe,
   };
 }

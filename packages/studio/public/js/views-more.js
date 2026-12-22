@@ -3,7 +3,7 @@ import * as L from 'leaflet';
 import { html, Icon, albumLabel, plural, formatBytes, storageGet, storageSet } from './lib.js';
 import { api } from './api.js';
 import { NameInput } from './tag-input.js';
-import { AssetRow, Gate, NeedsDownload, needed, missingRecommended } from './downloads.js';
+import { DownloadGroups, AssetRow, Gate, NeedsDownload, needed, missingRecommended } from './downloads.js';
 
 const faceUrl = (f) => `/face?key=${encodeURIComponent(f.key)}&x=${f.box.x}&y=${f.box.y}&w=${f.box.w}&h=${f.box.h}`;
 
@@ -287,12 +287,12 @@ export function BurstsView({ photosByKey, actions, onSelect, ai, assets }) {
         <section class="card burst" key=${g[0].key}>
           <div class="burst-row">
             ${g.map((p) => html`
-              <button type="button" class="burst-photo flag-${p.flag || 'none'}" key=${p.key} title="Keep" onClick=${() => actions.keepBest(p.key, g.map((x) => x.key))} onDblClick=${() => actions.openLightbox(p.key)}>
+              <button type="button" class="burst-photo flag-${p.flag || 'none'}" key=${p.key} title="Pick" onClick=${() => actions.flag([p.key], 'pick', 'Picked')} onDblClick=${() => actions.openLightbox(p.key)}>
                 <img src=${p.thumb} alt="" loading="lazy" />
-                <span class="burst-label">${p.flag === 'pick' ? 'Keep' : p.flag === 'reject' ? 'Reject' : p.name}</span>
+                <span class="burst-label">${p.flag === 'pick' ? 'Pick' : p.flag === 'reject' ? 'Reject' : p.name}</span>
               </button>`)}
           </div>
-          <div class="row-actions"><span class="muted">${albumLabel(g[0].album)} · ${g[0].date} ${g[0].time}</span><span class="spacer" /><button type="button" class="button small" onClick=${() => onSelect(g.map((p) => p.key))}>Select</button></div>
+          <div class="row-actions"><span class="muted">${albumLabel(g[0].album)} · ${g[0].date} ${g[0].time}</span><span class="spacer" /><button type="button" class="button small" disabled=${g.filter(p=>p.flag==='pick').length!==1} onClick=${() => actions.keepBest(g.find(p=>p.flag==='pick').key,g.map(p=>p.key))}>Keep only pick</button><button type="button" class="button small" onClick=${() => onSelect(g.map((p) => p.key))}>Select</button></div>
         </section>`)}
     </div>
   `;
@@ -614,14 +614,14 @@ export function SettingsView({ section: routeSection, services, ai, photos, conf
         ${section === 'importing' && html`
           <h2>Importing</h2>
           <${Group} title="Watch folders">
-            ${watch.folders.map((f) => html`<${Row} key=${f.id} title=${f.path} value=${f.error ? html`<span class="error-text">${f.error}</span>` : `${f.album === 'auto' ? 'New album per batch' : albumLabel(f.album)} · ${f.counts.imported || 0} imported${f.counts.duplicate ? ` · ${f.counts.duplicate} duplicates` : ''}`}>
+            ${watch.folders.map((f) => html`<${Row} key=${f.id} title=${f.path} value=${f.error ? html`<span class="error-text">${f.error}</span>` : `${f.album === 'auto' ? 'New album per batch' : f.album === '@folder' ? 'Use folder name' : albumLabel(f.album)} · ${f.counts.imported || 0} imported${f.counts.duplicate ? ` · ${f.counts.duplicate} duplicates` : ''}`}>
               <${Status} tone=${f.error ? 'warn' : 'on'}>${f.error ? 'Missing' : 'Watching'}<//>
               <button type="button" class="button small" onClick=${() => save('watch', { folders: watchSettings.folders.filter((x) => x.id !== f.id) })}>Remove</button>
             <//>`)}
             <div class="setting-form">
               <input class="control grow" value=${folder.path} placeholder="Folder path" onInput=${(e) => setFolder({ ...folder, path: e.currentTarget.value })} aria-label="Folder path" />
               <select class="control" value=${folder.album} onChange=${(e) => setFolder({ ...folder, album: e.currentTarget.value })} aria-label="Album">
-                <option value="auto">New album per batch</option>
+                <option value="auto">New album per batch</option><option value="@folder">Use folder name</option>
                 ${services.albums?.map((a) => html`<option value=${a.id}>${a.title || albumLabel(a.id)}</option>`)}
               </select>
               <select class="control" value=${folder.after} onChange=${(e) => setFolder({ ...folder, after: e.currentTarget.value })} aria-label="After import">
@@ -724,7 +724,8 @@ export function SettingsView({ section: routeSection, services, ai, photos, conf
         ${section === 'downloads' && html`
           <h2>Downloads</h2>
           <${Group}>
-            ${assets.map((a) => html`<${AssetRow} key=${a.id} asset=${a} toast=${actions.toast} />`)}
+            <${DownloadGroups} assets=${assets} toast=${actions.toast} />
+            <details><summary>Individual downloads</summary>${assets.map((a) => html`<${AssetRow} key=${a.id} asset=${a} toast=${actions.toast} />`)}</details>
           <//>`}
 
         ${section === 'project' && html`

@@ -2,6 +2,9 @@ import { EventEmitter } from 'node:events';
 import { join } from 'node:path';
 import { downloadFaceModels, downloadMobileNet, faceModelsInstalled, mobileNetCached } from './models.mjs';
 
+import { existsSync } from 'node:fs';
+import { installPortrait, portraitPath } from './develop.mjs';
+
 const MB = 1e6;
 
 /**
@@ -18,6 +21,13 @@ export class Assets extends EventEmitter {
     super();
     const mobileNetDir = join(config.localDir, 'models', 'mobilenet');
     this.defs = [
+      {
+        id: 'portrait', label: 'Portrait masks', size: 6632188, recommended: true,
+        features: ['portrait'], uses: ['People and backgrounds in Develop'],
+        installed: () => existsSync(portraitPath(config.localDir)),
+        run: progress => installPortrait(config.localDir, progress),
+        after: async () => {},
+      },
       {
         id: 'faces',
         label: 'Face recognition',

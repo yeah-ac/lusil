@@ -74,7 +74,8 @@ export class Watcher extends EventEmitter {
     return count;
   }
 
-  albumFor(folder) {
+  albumFor(folder, path) {
+    if (folder.album === '@folder') return basename(dirname(path)).replace(/[^a-zA-Z0-9_-]+/g, '-').slice(0, 60) || 'Imports';
     if (folder.album && folder.album !== 'auto') return folder.album;
     // One new album per batch: files arriving within 30 minutes of each other share it.
     const batch = this.state.batches[folder.id];
@@ -114,7 +115,7 @@ export class Watcher extends EventEmitter {
             continue;
           }
           this.pending.delete(path);
-          const album = this.albumFor(folder);
+          const album = this.albumFor(folder, path);
           try {
             const result = await this.pipeline.importFile(path, { album });
             this.state.files[path] = { sig, status: result.status, rel: result.rel || result.existing || null, at: Date.now() };

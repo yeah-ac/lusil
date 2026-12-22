@@ -105,8 +105,8 @@ export function createImagePipeline({ root, publicDir, originalsDir, display = {
   const formatDate = (d) => formatPhotoDate(d, locale);
 
   /** Creates the display and thumbnail JPEGs for originals/<rel>. Existing ones are kept unless `force`. */
-  async function processOriginal(rel, { force = false } = {}) {
-    const file = join(originalsDir, rel);
+  async function processOriginal(rel, { force = false, source } = {}) {
+    const file = source || join(originalsDir, rel);
     let created = 0;
     let skipped = 0;
     for (const [dir, size] of [[displayDir, sizes.display], [thumbDir, sizes.thumb]]) {

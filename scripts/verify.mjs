@@ -67,6 +67,12 @@ try {
   }
   for (const label of ['Similar shots','Rename album','Move album up','Describe','Unnamed faces','Search places or coordinates','Fit all']) assert.ok(editor.includes(label), label);
   assert.match(demoPage('preview'), />Before<.*>After</s);
+  for (const asset of ['public/js/workspace.js','public/workspace.css','lib/develop.mjs','lib/workroom.mjs']) {
+    assert.ok(existsSync(join(work,'lusil-studio/package',asset)), asset);
+  }
+  for (const file of readdirSync('starter/dist-demo', { recursive: true })) {
+    assert.doesNotMatch(file, /(?:^|[/\\])(?:workspace\.(?:css|js)|collections\.json|versions\.json|.*\.(?:onnx|safetensors|tflite))$/i);
+  }
   assert.ok(!existsSync('starter/dist-demo/studio'));
   assert.ok(!readFileSync('starter/dist-demo/sitemap.xml','utf8').includes('/studio/'));
   const redirects = readFileSync('starter/dist-demo/_redirects','utf8').trim().split(/\r?\n/);

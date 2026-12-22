@@ -25,15 +25,30 @@ Every place in the app has its own URL, so reloading, Back/Forward, bookmarks an
 
 Places are history entries. Search, selection and stepping through photos update the current entry. Back closes the large view and review mode. `public/js/router.js` holds the mapping. The server returns the app for any path outside `/api`, `/app`, `/vendor`, `/media`, `/thumb` and `/face`.
 
+### From a shoot to a gallery
+
+Select frames in the library and open **Develop**. Switch to **Compare** for two frames or **Survey** for up to six. Check frames in the filmstrip to choose a set. Use **Linked 1:1** and drag to inspect the same area in each original. Arrow keys move between frames. Use **P** to pick, **X** to reject, **U** to clear, **0–5** to rate and **J** to toggle clipping. The histogram describes the preview. **Suggest sharpest** compares edge detail and clipped pixels. Grain, texture and framing affect that estimate. It never rejects a frame. In Similar shots, **Keep only pick** rejects the rest of the group.
+
+Under **Collections and filters**, save a filter as a smart collection or save checked frames as a collection. A stack leaves its first frame in the filmstrip. Open the stack by name to see the others.
+
+In **Develop**, adjust light, colour, the three points on the tone curve, crop, rotation, distortion and detail. **Mask** adjusts exposure across a gradient, inside a circle, on a portrait or in the background. **Before** shows the current source without adjustments. Save a virtual copy to keep a variation, or save a preset and sync adjustments across checked frames. Unapplied adjustments last until you close the workspace. Sync applies each frame separately. If one fails, earlier changes remain.
+
+**Apply to gallery** replaces gallery copies at their existing URLs. Check the result before publishing as usual. **Sources and versions** lets you revisit an earlier edit or restore the original. Apply needs a local original and the standard image pipeline. **Export** downloads a JPEG without embedded metadata. Web limits the long edge to 2,048 pixels, print to 6,000 and full keeps the edited dimensions.
+
+If you finish pictures in Lightroom or Capture One, set up a watch folder in **Settings → Importing** and choose **Use folder name**. For revisions use **Sources and versions → Pair RAW or re-export** on the existing photo. Select **Read XMP** to review keywords, rating and colour label. Studio leaves externally edited sidecars alone and uses a separate `.lusil.xmp` when needed.
+
+**Import RAW** uses a local installation of darktable. Set `LUSIL_DARKTABLE` to the path of `darktable-cli` if Studio cannot find it. Camera support depends on that installation. Studio edits a rendered JPEG. Keep the RAW for future development. The `sources` and `develop` directories and `collections.json` live under `.lusil` by default. Studio folder backups copy them into `workspace`. Include these paths yourself if you run a custom backup command.
+
 ### Downloads
 
-Some features need a model or data file that isn't shipped with the app. On first open a setup dialog lists them with their sizes; they can also be fetched later from **Settings → Downloads**, the **Set up** item in the sidebar, or the prompt shown where a feature would appear. Nothing is downloaded until asked, and after each download the follow-up work runs on its own.
+Choose **Library and portrait tools** for faces, similar shots, available place names and portrait masks (about 36 MB in total). **Visual search and suggestions** is a separate, optional download. The size shown excludes files you already have. Skip both and return to **Settings → Downloads** later, or expand **Individual downloads** to choose just one tool. The public playground does not download these models.
 
 | Download | Size | Needed for | After it arrives |
 |---|---|---|---|
 | Face recognition (face-api.js weights) | 12 MB | People, names on faces | scans every photo for faces |
 | Photo similarity (MobileNet v2, TF Hub) | 14 MB | Similar shots, tags from similar photos | indexes every photo |
 | Place names (GeoNames cities15000, CC BY 4.0) | 3.4 MB | town and country tags | refreshes suggestions |
+| Portrait masks ([MODNet](https://huggingface.co/Xenova/modnet), quantised) | 6.6 MB | Portrait and background exposure masks | runs when you select a mask |
 | Image understanding (CLIP, Hugging Face), optional | 156 MB | describe-to-search, tags from the image | indexes every photo |
 
 Without any of them, tag suggestions still come from photos taken the same day or nearby. `lib/assets.mjs` lists the downloads; the client gates features by the ids in each entry's `features`.

@@ -90,6 +90,13 @@ export class Backup extends EventEmitter {
   *pairs(target) {
     const originals = this.config.originalsDir;
     for (const file of walk(originals)) yield [file, join(target, 'originals', relative(originals, file))];
+    const localDir = this.config.localDir || join(this.config.root, '.lusil');
+    for(const dir of ['sources','develop']) {
+      const path=join(localDir,dir);
+      if(existsSync(path))for(const file of walk(path))if(!file.endsWith('.bak'))yield [file,join(target,'workspace',dir,relative(path,file))];
+    }
+    const collections=join(localDir,'collections.json');
+    if(existsSync(collections))yield [collections,join(target,'workspace','collections.json')];
     if (this.options.includeData) for (const file of this.dataFiles()) yield [file, join(target, 'data', relative(this.config.root, file))];
   }
 

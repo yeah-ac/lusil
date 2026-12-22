@@ -1,3 +1,4 @@
+import { Workspace } from './workspace.js';
 import { render, Component } from 'preact';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { html, Icon, FILTERS, matchesSearch, sortPhotos, albumLabel, monthLabel, dateRange, plural, storageGet, storageSet } from './lib.js';
@@ -943,6 +944,7 @@ function App() {
               <span class="muted">${plural(visible.length, 'photo')}${selection.size ? ` · ${selection.size} selected` : ''}</span>
             </div>
             <div class="content-tools">
+              <button class="button small" onClick=${()=>setModal({type:'work'})}>Develop</button>
               ${flat.length > 0 && html`<button type="button" class="button small" onClick=${() => setCull(focusKey || flat[0].key)} title="Review (R)"><${Icon} name="flag" size=${14} /> Review</button>`}
               ${selection.size > 0
                 ? html`<button type="button" class="button small" onClick=${clearSelection}><${Icon} name="x" size=${14} /> Clear selection</button>`
@@ -1040,6 +1042,7 @@ function App() {
             if (importHidden) toast(`Added ${plural(added, 'photo')} to ${albumLabel(albumId)}`);
           }}
         />`}
+      ${modal?.type === 'work' && html`<${Workspace} photos=${allPhotos} selected=${selected} actions=${actions} assets=${assets} onClose=${()=>setModal(null)} />`}
       ${modal?.type === 'publish' && html`<${PublishDialog} onClose=${() => setModal(null)} toast=${toast} />`}
       ${modal?.type === 'help' && html`<${ShortcutsHelp} onClose=${() => setModal(null)} />`}
       ${modal?.type === 'setup' && html`<${SetupDialog} assets=${assets} focus=${modal.focus} project=${data.root} toast=${toast} onClose=${() => setModal(null)} />`}

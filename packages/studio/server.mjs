@@ -52,7 +52,9 @@ const places = new Places(config);
 store.places = places;
 const ai = new Ai(store);
 const privacy = new Privacy({ store, settings });
+import { Workroom } from './lib/workroom.mjs';
 const pipeline = new Pipeline({ store, ai, privacy });
+const workroom = new Workroom(store, pipeline);
 const watcher = new Watcher({ settings, pipeline, store });
 const backup = new Backup({ config, settings });
 const phone = new PhoneUpload({ pipeline, store, settings });
@@ -502,6 +504,19 @@ async function handle(req, res) {
       });
       return;
     }
+  }
+
+  if (req.method === 'POST' && ['/api/develop', '/api/develop/source'].includes(path)) {
+    const upload = path.endsWith('/source');
+    const body = upload ? null : await readBody(req, 5e6);
+    const write = upload || body.value || ['copy', 'apply'].includes(body.action);
+    if (write && workroom.busy) return sendJson(res, 409, { error: 'Finish the current edit first.' });
+    if (write) workroom.busy = true;
+    try {
+      const result = upload ? await workroom.upload(req, url) : await workroom.request(body);
+      if (Buffer.isBuffer(result)) return res.writeHead(200, { 'Content-Type': 'image/jpeg' }).end(result);
+      return sendJson(res, 200, result);
+    } finally { if (write) workroom.busy = false; }
   }
 
   if (req.method === 'POST' && path === '/api/import') {

@@ -43,6 +43,7 @@
     "get-rgba-palette": "^2.0.1",
     "htm": "^3.1.1",
     "leaflet": "^1.9.4",
+    "onnxruntime-node": "1.30.0",
     "piexifjs": "^1.0.6",
     "preact": "^11.2.0",
     "qrcode": "^1.5.4",
