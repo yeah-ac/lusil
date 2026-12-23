@@ -3,3 +3,7 @@ dist/
 *.tgz
 .wrangler/
 .DS_Store
+
+# Local gallery exports
+/starter/public/photography/
+/starter/public/small/

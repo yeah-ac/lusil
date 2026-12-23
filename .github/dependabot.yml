@@ -12,6 +12,7 @@ updates:
       - /
       - /demo
       - /packages/studio
+      - /tests/browser
       - /starter
     multi-ecosystem-group: all-dependencies
     patterns:

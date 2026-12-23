@@ -7,14 +7,7 @@ import { build, preview } from 'astro';
 import { addPlayground } from '../../demo/build.mjs';
 import sharp from 'sharp';
 
-const examples = [
-  ['2HFe1VFPlyQ', '1632335479115-1e3db2cdd262', 'Philip Ho', 'Snow above the lake', ['mountains', 'water']],
-  ['5EZC6WCaxnI', '1770380683226-1a72998f01f4', 'Sergei Gussev', 'Pines on rolling hills', ['forest', 'hills']],
-  ['1RGXbyZJkqo', '1622298522852-1433fa950fe8', 'Neil Xia', 'Lakeside meadow', ['water', 'hills']],
-  ['Mu3AITJoswM', '1652673014312-db623059baec', 'Geoffrey Meyer', 'Clouds over the lake', ['water', 'mountains']],
-  ['A6zEkm3Xne0', '1641282359484-d95b6590a6a2', 'Benaja Germann', 'Wooded hillside', ['forest', 'hills']],
-  ['qEDFQSOwo7o', '1689628918978-6fd2ea8d81c1', 'Adam Davis', 'Mountain reflections', ['mountains', 'water']],
-];
+import { demoPhotos, demoStudio, site } from '../../demo/catalog.mjs';
 
 const source = fileURLToPath(new URL('../', import.meta.url));
 const demo = join(source, '../demo');
@@ -28,35 +21,13 @@ for (const path of ['src', 'public/fonts', 'public/favicon.svg', 'public/_header
     filter: file => file !== join(source, 'src/data'),
   });
 }
-const site = {
-  name: 'Field Notes',
-  description: 'Explore six landscapes and a weekend in Paris, then try the Studio decisions behind both albums.',
-  url: 'https://demo.lusil.yeah.ac',
-  showLocations: true,
-  about: 'Field Notes is the sample gallery from the Lusil Studio guide. The six landscape photographs link to their creators on Unsplash. The Paris portraits are AI-generated. The names, dates and map pins are illustrative.\n\nTry Studio uses example results from the local editor. Edits stay in your tab and never affect the public albums.',
-  nav: [
-    { label: 'All', href: '/all/' }, { label: 'Albums', href: '/albums/' },
-    { label: 'Map', href: '/map/' }, { label: 'Themes', href: '/themes/original/' },
-    { label: 'Try Studio', href: '/play/' },
-  ],
-  links: [{ label: 'About', href: '/about/' }, { label: 'Made with Lusil', href: 'https://lusil.yeah.ac/' }],
-  footer: 'Landscapes via Unsplash · Fictional Paris portraits',
-};
 writeFileSync(join(root, 'site.config.mjs'), `export default ${JSON.stringify(site)};\n`);
-const photos = examples.map(([id, image, author, caption, Keywords]) => {
-  const url = w => `https://images.unsplash.com/photo-${image}?fit=crop&w=${w}&h=${w * 2 / 3}&q=85&fm=jpg`;
-  return {
-    id: `field-notes/${id}`, slug: id, file: url(2400), smallFile: url(900), fileWidth: 2400, smallWidth: 900,
-    ExifImageWidth: 2400, ExifImageHeight: 1600, colors: [], Keywords,
-    ImageDescription: `${caption} — ${author} / Unsplash`,
-    unsplashId: id,
-  };
-});
+const photos = demoPhotos();
 // Prefer local images. A proxy or an offline terminal may block the CDN
 // even when the browser can access it.
 if (!process.argv.includes('--check') && !process.argv.includes('--export')) {
   mkdirSync(join(root, 'public/demo'));
-  await Promise.all(photos.map(async photo => {
+  await Promise.all(photos.filter(photo => photo.unsplashId).map(async photo => {
     try {
       const response = await fetch(photo.file, { signal: AbortSignal.timeout(12000) });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -74,33 +45,13 @@ if (!process.argv.includes('--check') && !process.argv.includes('--export')) {
 // The two generated portraits shared by the guide and playground.
 // Only published JPEGs are imported. The playground defines its own sample crops.
 mkdirSync(join(root, 'public/paris'));
-for (const [slug, caption, minute, latitude, longitude] of [
-  ['seine', 'Four friends beside the Seine', '00', 48.861, 2.315],
-  ['coffee', 'Friends drinking coffee by the river', '01', 48.8612, 2.3151],
-]) {
-  const file = `/paris/${slug}.jpg`;
-  const smallFile = `/paris/${slug}-900.jpg`;
+for (const { slug, file, smallFile } of photos.filter(photo => !photo.unsplashId)) {
   const input = join(demo, 'photos', slug + '.jpg');
   cpSync(input, join(root, 'public', file));
   await sharp(input).resize(900).jpeg({ quality: 87 }).toFile(join(root, 'public', smallFile));
-  photos.push({
-    id: 'paris/' + slug, slug, file, smallFile, fileWidth: 1536, smallWidth: 900,
-    ExifImageWidth: 1536, ExifImageHeight: 1024, colors: ['#795039', '#dcb968', '#394452'],
-    ImageDescription: caption + ' · AI-generated portrait',
-    Keywords: ['friends', 'autumn', 'Seine', 'France', 'Paris', 'June', 'Maya', 'Leo', 'Finn'],
-    date: '15 Oct 2026', time: '13:' + minute, CreateDate: `2026-10-15T13:${minute}:00`,
-    latitude, longitude,
-  });
 }
 mkdirSync(join(root, 'src/data'));
-writeFileSync(join(root, 'src/data/studio.json'), JSON.stringify({
-  albums: {
-    'field-notes': { title: 'Field Notes', notes: 'Six landscapes from the first import. Snow above the lake was the first pick.' },
-    paris: { title: 'A weekend in Paris', notes: 'June, Maya, Leo and Finn by the Seine, one minute apart. These portraits are AI-generated. The names, date and locations are fictional examples.' },
-  },
-  flags: { [photos[0].smallFile]: 'pick', [photos.at(-1).smallFile]: 'pick' },
-  ratings: { [photos[0].smallFile]: 5, [photos.at(-1).smallFile]: 4 },
-}));
+writeFileSync(join(root, 'src/data/studio.json'), JSON.stringify(demoStudio(photos)));
 cpSync(join(demo, 'themes/[theme].astro'), join(root, 'src/pages/themes/[theme].astro'));
 cpSync(join(demo, '_redirects'), join(root, 'public/_redirects'));
 

@@ -211,7 +211,7 @@ export function shortcutSuggestions(photo) {
 }
 
 /** Pick / reject, star rating and "hide from site" for one or many photos. */
-function Curation({ photos, actions }) {
+export function Curation({ photos, actions }) {
   const keys = photos.map((p) => p.key);
   const flags = new Set(photos.map((p) => p.flag || null));
   const flag = flags.size === 1 ? [...flags][0] : 'mixed';

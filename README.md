@@ -75,12 +75,14 @@ Run `npm run dev` in the same gallery folder, open Studio and add your next expo
 Use Node.js 24, npm and Git. Run these commands from the project root.
 
 ```sh
-npm run bootstrap
-npm run verify
-npm run dev --prefix starter
+npm run dev
 ```
 
-Studio runs on port 4322 alongside the Astro gallery on port 4321. For a temporary demo, use `npm run demo --prefix starter`. Keep your own photographs in a separate checkout.
+Open the gallery address printed in the terminal (usually [localhost:4321](http://localhost:4321/)) and choose **Open Studio**. Studio normally runs at [127.0.0.1:4322](http://127.0.0.1:4322/). Press Ctrl+C to stop both.
+
+The first launch needs internet access to download the six Unsplash landscapes. It also imports the two Paris portraits. All eight have local originals for Develop. Edits, imports and optional model downloads stay in `starter/.lusil/dev/` across restarts. This test gallery has no publishing remote. Keep personal photos in a separate checkout.
+
+Run `npm run verify` for the project checks. Use `npm run demo --prefix starter` to preview the public playground.
 
 ## Releases
 

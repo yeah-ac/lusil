@@ -120,6 +120,7 @@ export function CullMode({ photos, startKey, onClose, actions }) {
         <strong>${index + 1} / ${photos.length}</strong>
         <span class="muted">${photo.name}</span>
         <span class="spacer" />
+        <button class="button small" onClick=${()=>actions.work("Edit",photo.key)}>Edit photo</button>
         <div class="segmented dark">
           <button type="button" class=${photo.flag === 'pick' ? 'on pick' : ''} title="P" onClick=${() => flag(photo.flag === 'pick' ? null : 'pick')}><${Icon} name="flag" size=${14} /> Pick</button>
           <button type="button" class=${photo.flag === 'reject' ? 'on reject' : ''} title="X" onClick=${() => flag(photo.flag === 'reject' ? null : 'reject')}><${Icon} name="x" size=${14} /> Reject</button>

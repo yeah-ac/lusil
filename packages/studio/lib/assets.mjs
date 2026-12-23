@@ -4,6 +4,7 @@ import { downloadFaceModels, downloadMobileNet, faceModelsInstalled, mobileNetCa
 
 import { existsSync } from 'node:fs';
 import { installPortrait, portraitPath } from './develop.mjs';
+import { installObjects, objectsInstalled, objectsSize } from './objects.mjs';
 
 const MB = 1e6;
 
@@ -13,8 +14,8 @@ const MB = 1e6;
  * a time; the client shows them in the setup dialog, Settings → Downloads and
  * wherever a feature needs one.
  *
- * `features` are ids the client uses to gate UI: people, faces, similar,
- * describe, ideas, places.
+ * `features` are ids the client uses to gate UI: portrait, objects, people,
+ * faces, similar, describe, ideas, places.
  */
 export class Assets extends EventEmitter {
   constructor({ config, store, ai, clip, places }) {
@@ -26,6 +27,13 @@ export class Assets extends EventEmitter {
         features: ['portrait'], uses: ['People and backgrounds in Develop'],
         installed: () => existsSync(portraitPath(config.localDir)),
         run: progress => installPortrait(config.localDir, progress),
+        after: async () => {},
+      },
+      {
+        id: 'objects', label: 'Object masks', size: objectsSize, recommended: false,
+        features: ['objects'], uses: ['Click anything in Develop to select it'],
+        installed: () => objectsInstalled(config.localDir),
+        run: progress => installObjects(config.localDir, progress),
         after: async () => {},
       },
       {

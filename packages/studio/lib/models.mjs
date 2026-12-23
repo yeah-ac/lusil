@@ -1,4 +1,5 @@
-import { createWriteStream, existsSync, mkdirSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { createWriteStream, existsSync, mkdirSync, readFileSync, renameSync, rmSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
@@ -36,6 +37,18 @@ export async function download(url, target, onProgress = () => {}) {
   }
   renameSync(tmp, target);
   return statSync(target).size;
+}
+
+/** Downloads a file and keeps it only when it is exactly the one expected (SHA-256). */
+export async function fetchChecked(url, target, digest, label, onProgress) {
+  const tmp = target + '.check';
+  try {
+    await download(url, tmp, onProgress);
+    if (createHash('sha256').update(readFileSync(tmp)).digest('hex') !== digest) throw Error(label + ' integrity check failed');
+    renameSync(tmp, target);
+  } finally {
+    rmSync(tmp, { force: true });
+  }
 }
 
 /** @param onProgress (fraction 0–1) */

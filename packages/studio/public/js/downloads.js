@@ -27,7 +27,7 @@ export async function download(ids, toast) {
   }
 }
 
-/** Show the setup dialog on a project's first open while something recommended is missing. */
+/** Offer optional downloads on a project's first open while something recommended is missing. */
 export function shouldOfferSetup(assets, project) {
   return missingRecommended(assets).length > 0 && !storageGet(`setupSeen:${project}`, false);
 }
@@ -90,7 +90,7 @@ export function NeedsDownload({ assets, toast, lead = 'Needs' }) {
 
 /** First-run (and later) setup: pick downloads, see sizes and progress. */
 export function SetupDialog({ assets, focus, project, onClose, toast }) {
-  const [picked, setPicked] = useState(() => new Set(assets.filter((a) => !a.installed && (a.recommended || a.id === focus)).map((a) => a.id)));
+  const [picked, setPicked] = useState(() => new Set(assets.filter((a) => !a.installed && (focus ? a.id === focus || (a.recommended && assets.some(item=>item.id===focus&&item.recommended)) : a.recommended)).map((a) => a.id)));
   const close = () => {
     markSetupSeen(project);
     onClose();
@@ -101,7 +101,7 @@ export function SetupDialog({ assets, focus, project, onClose, toast }) {
   const allDone = assets.every((a) => a.installed);
   return html`
     <${Modal}
-      title="Set up Lusil Studio"
+      title="Optional tools"
       onClose=${close}
       footer=${html`
         <span class="spacer" />
@@ -110,13 +110,13 @@ export function SetupDialog({ assets, focus, project, onClose, toast }) {
           <${Icon} name="download" size=${15} /> Download${total ? ` ${mb(total)}` : ''}
         </button>`}`}
     >
-      <p class="setup-lead">Choose the tools you want to use on this computer. Your photographs stay here.</p>
+      <p class="setup-lead">You can edit, compare and publish photos without downloading anything. These extra tools run on your computer.</p>
       <${DownloadGroups} assets=${assets} picked=${picked} setPicked=${setPicked} toast=${toast} />
     <//>`;
 }
 
 export function DownloadGroups({assets,picked,setPicked,toast}) {
-  const groups = [['Library and portrait tools',assets.filter(a=>a.recommended)],['Visual search and suggestions',assets.filter(a=>!a.recommended&&a.id!=='portrait')]];
+  const groups = [['Library and portrait tools',assets.filter(a=>a.recommended)],['Click to select',assets.filter(a=>a.id==='objects')],['Visual search and suggestions',assets.filter(a=>!a.recommended&&!['portrait','objects'].includes(a.id))]];
   return html`<ul class="setup-list">${groups.map(([label,items])=>{
     if(!items.length) return null;
     const pending=items.filter(a=>!a.installed&&!busy([a]).length);
@@ -125,7 +125,7 @@ export function DownloadGroups({assets,picked,setPicked,toast}) {
     const size=mb(pending.reduce((sum,a)=>sum+a.size,0));
     return html`<li class="setup-item" key=${label}><label class="setup-pick">
       ${picked&&ids.length>0&&html`<input type="checkbox" checked=${checked} onChange=${()=>setPicked(new Set(checked?[...picked].filter(id=>!ids.includes(id)):[...picked,...ids]))} />`}
-      <span class="setup-text"><strong>${label}</strong><span class="muted small">${items.filter(a=>!a.installed).map(a=>a.label).join(' · ')}</span>
+      <span class="setup-text"><strong>${label}</strong><span class="muted small">${items.filter(a=>!a.installed).map(a=>({faces:'Recognise faces',similarity:'Find similar shots',places:'Suggest place names',portrait:'Mask portraits and backgrounds',objects:'Click anything in a photo to edit just that',clip:'Search by description and suggest tags'})[a.id]||a.label).join(' · ')}</span>
       ${items.filter(a=>a.state==='error').map(a=>html`<span class="error-text">${a.message}</span>`)}
       ${busy(items).map(a=>html`<${AssetProgress} asset=${a} />`)}</span></label>
       <span class="setup-side">${!ids.length?busy(items).length?'':'Downloaded':picked?size:html`<button class="button small" onClick=${()=>download(ids,toast)}>Download ${size}</button>`}</span></li>`;

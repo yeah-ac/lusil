@@ -172,6 +172,8 @@ export class Store extends EventEmitter {
     }, 5000);
     this.context = new Map();
     this.faceInfo = new Map();
+    /** How often each photo's files were made again since Studio started. See address(). */
+    this.remade = new Map();
     this.saveFaceIndex = debounce(() => writeJsonAtomic(this.paths.faceIndex, this.faceIndex, { pretty: false }), 2000);
     this.loadFaces();
     this.load();
@@ -385,6 +387,23 @@ export class Store extends EventEmitter {
     this.faceInfo = next;
     this.profileCount = new Set(profiles.map((p) => p.person)).size;
     return changed;
+  }
+
+  /** A new crop, turn or flip moves the faces, so the names people confirmed must move too. Returns an undo. */
+  moveFaces(key, move) {
+    const labels = this.faceLabels[key];
+    const covers = Object.values(this.studio.people).filter((p) => p.cover?.key === key);
+    const boxes = covers.map((p) => p.cover.box);
+    const put = (nextLabels, nextBoxes) => {
+      if (labels) {
+        this.faceLabels[key] = nextLabels;
+        this.saveFaceLabels();
+      }
+      covers.forEach((p, i) => (p.cover = { ...p.cover, box: nextBoxes[i] }));
+      if (covers.length) this.saveStudio();
+    };
+    put(labels?.map((label) => ({ ...label, box: move(label.box) })), boxes.map(move));
+    return () => put(labels, boxes);
   }
 
   /** Stores a location as an override even when it equals what the entry shows (used after GPS is stripped from files). */
@@ -625,6 +644,11 @@ export class Store extends EventEmitter {
     return { face, content };
   }
 
+  /** Where the page finds a picture. A new address once the files change, or a browser goes on showing the old one. */
+  address(folder, file, key) {
+    const count = this.remade.get(key);
+    return `/${folder}${file}${count ? '?made=' + count : ''}`;
+  }
   summarize(entry) {
     const lat = entry.latitude === '' || entry.latitude == null ? null : Number(entry.latitude);
     const lng = entry.longitude === '' || entry.longitude == null ? null : Number(entry.longitude);
@@ -635,9 +659,9 @@ export class Store extends EventEmitter {
       slug: entry.slug,
       album: entry.id.split('/')[0],
       name: basename(entry.smallFile),
-      thumb: `/thumb${entry.smallFile}`,
-      small: `/media${entry.smallFile}`,
-      full: `/media${entry.file}`,
+      thumb: this.address('thumb', entry.smallFile, entry.smallFile),
+      small: this.address('media', entry.smallFile, entry.smallFile),
+      full: this.address('media', entry.file, entry.smallFile),
       width: entry.ExifImageWidth || null,
       height: entry.ExifImageHeight || null,
       date: entry.date || '',
@@ -672,7 +696,7 @@ export class Store extends EventEmitter {
     const map = new Map();
     for (const entry of this.photos) {
       const album = entry.id.split('/')[0];
-      if (!map.has(album)) map.set(album, { id: album, title: this.studio.albums[album]?.title || '', notes: this.studio.albums[album]?.notes || '', count: 0, unpublished: 0, from: null, to: null, cover: `/thumb${entry.smallFile}` });
+      if (!map.has(album)) map.set(album, { id: album, title: this.studio.albums[album]?.title || '', notes: this.studio.albums[album]?.notes || '', count: 0, unpublished: 0, from: null, to: null, cover: this.address('thumb', entry.smallFile, entry.smallFile) });
       const a = map.get(album);
       a.count += 1;
       if (this.statusFor(entry) !== 'published') a.unpublished += 1;
@@ -1105,6 +1129,7 @@ export class Store extends EventEmitter {
 
   /** Inserts or replaces the entry for one processed file. `raw` has no overrides applied. */
   upsert(raw) {
+    this.remade.set(raw.smallFile, (this.remade.get(raw.smallFile) || 0) + 1);
     this.embedded.set(raw.smallFile, pickEditable(raw));
     const entry = { ...raw, ...(this.overrides[raw.id] || {}) };
     const index = this.photos.findIndex((e) => e.smallFile === raw.smallFile);

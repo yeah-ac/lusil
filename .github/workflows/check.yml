@@ -24,3 +24,34 @@ jobs:
         working-directory: starter
       - run: node tools/studio-check.mjs
         working-directory: starter
+
+  # The photo editor in a real browser. Safari's engine runs on a Mac, where it draws as Safari does.
+  editor:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { browser: chromium, os: ubuntu-latest }
+          - { browser: firefox, os: ubuntu-latest }
+          - { browser: webkit, os: macos-latest }
+    name: editor (${{ matrix.browser }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: |
+            packages/studio/package-lock.json
+            tests/browser/package-lock.json
+      - run: npm ci --prefix packages/studio
+      - run: npm run browsers -- --with-deps ${{ matrix.browser }}
+      - run: npm run test:browser -- --project=${{ matrix.browser }}
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: editor-${{ matrix.browser }}
+          path: dist/browser-tests
+          retention-days: 7

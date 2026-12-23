@@ -1,15 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { html, Icon, albumLabel, dateRange, formatBytes, plural, storageGet, storageSet } from './lib.js';
-import { api, uploadFile } from './api.js';
+import { api, uploadFile, isRaw } from './api.js';
 
 const SUPPORTED = /\.(jpe?g|png|heic|heif)$/i;
 const HINTS = [
-  [/\.(dng|raf|cr2|cr3|nef|arw|orf)$/i, 'RAW — export a JPEG first'],
   [/\.(mov|mp4|m4v)$/i, 'Video isn’t supported'],
 ];
 
 function fileNote(file) {
-  if (SUPPORTED.test(file.name)) return null;
+  if (isRaw(file) || SUPPORTED.test(file.name)) return null;
   for (const [pattern, note] of HINTS) if (pattern.test(file.name)) return note;
   return 'Not a JPEG, PNG or HEIC';
 }
@@ -55,7 +54,8 @@ export function ImportDialog({ files, albums, nextAlbum, currentAlbum, onClose, 
   const skipped = items.filter((i) => i.note);
   const totalSize = ok.reduce((sum, i) => sum + i.file.size, 0);
 
-  const previews = useMemo(() => ok.slice(0, 60).map((i) => ({ name: i.file.name, url: URL.createObjectURL(i.file) })), [files]);
+  const rawCount = ok.filter(i=>isRaw(i.file)).length;
+  const previews = useMemo(() => ok.filter(i=>!isRaw(i.file)).slice(0, 60).map((i) => ({ name: i.file.name, url: URL.createObjectURL(i.file) })), [files]);
   useEffect(() => () => previews.forEach((p) => URL.revokeObjectURL(p.url)), [previews]);
 
   const start = async () => {
@@ -78,7 +78,8 @@ export function ImportDialog({ files, albums, nextAlbum, currentAlbum, onClose, 
         }
       }
     };
-    await Promise.all([worker(), worker(), worker()]);
+    if (ok.some(i=>isRaw(i.file))) await worker();
+    else await Promise.all([worker(), worker(), worker()]);
     onDone(album, results);
   };
 
@@ -126,8 +127,9 @@ export function ImportDialog({ files, albums, nextAlbum, currentAlbum, onClose, 
         </div>
         ${!valid && html`<p class="error-text">Album names can only use letters, numbers, dashes and underscores.</p>`}
         <div class="import-previews">
+          ${rawCount>0 && html`<p>${plural(rawCount,"RAW file")} · Requires darktable on this computer.</p>`}
           ${previews.map((p) => html`<img src=${p.url} alt=${p.name} title=${p.name} loading="lazy" />`)}
-          ${ok.length > previews.length && html`<span class="more">+${ok.length - previews.length}</span>`}
+          ${ok.length - rawCount > previews.length && html`<span class="more">+${ok.length - rawCount - previews.length}</span>`}
         </div>
         ${skipped.length > 0 && html`
           <details class="skipped">
@@ -328,9 +330,10 @@ export function PublishDialog({ onClose, onPublished, toast }) {
   `;
 }
 
-export function Lightbox({ photo, onClose, onStep }) {
+export function Lightbox({ photo, onClose, onStep, onEdit }) {
   useEffect(() => {
     const onKey = (e) => {
+      if (e.key === ' ' && e.target.tagName === 'BUTTON') return;
       if (e.key === 'Escape' || e.key === ' ') {
         e.preventDefault();
         e.stopPropagation();
@@ -351,6 +354,10 @@ export function Lightbox({ photo, onClose, onStep }) {
   if (!photo) return null;
   return html`
     <div class="lightbox" onClick=${onClose}>
+      <div class="photo-toolbar" onClick=${e=>e.stopPropagation()}>
+        <button class="button primary" onClick=${()=>onEdit(photo.key)}><${Icon} name="pencil" size=${15}/> Edit photo</button>
+        <button class="button" onClick=${onClose}>Close</button>
+      </div>
       <img src=${photo.full} alt=${photo.description || photo.name} key=${photo.key} />
       <div class="lightbox-caption">${photo.name}${photo.keywords.length ? ` · ${photo.keywords.join(', ')}` : ''}</div>
     </div>
@@ -358,6 +365,7 @@ export function Lightbox({ photo, onClose, onStep }) {
 }
 
 const SHORTCUTS = [
+  ['E', 'Edit photo'], ['Shift C', 'Compare photos'], ['N', 'Survey photos'],
   ['← → ↑ ↓', 'Move through photos (Shift to extend selection)'],
   ['Click / ⌘-click / Shift-click', 'Select one / toggle / range'],
   ['⌘A', 'Select all visible photos'],

@@ -506,15 +506,22 @@ async function handle(req, res) {
     }
   }
 
+  if (req.method === 'POST' && path === '/api/develop/painted') return sendJson(res, 200, await workroom.painted(req, url.searchParams.get('ticket')));
+
   if (req.method === 'POST' && ['/api/develop', '/api/develop/source'].includes(path)) {
     const upload = path.endsWith('/source');
     const body = upload ? null : await readBody(req, 5e6);
-    const write = upload || body.value || ['copy', 'apply'].includes(body.action);
+    const write = upload || body.value || ['copy', 'apply', 'draft'].includes(body.action);
     if (write && workroom.busy) return sendJson(res, 409, { error: 'Finish the current edit first.' });
     if (write) workroom.busy = true;
     try {
       const result = upload ? await workroom.upload(req, url) : await workroom.request(body);
-      if (Buffer.isBuffer(result)) return res.writeHead(200, { 'Content-Type': 'image/jpeg' }).end(result);
+      if (Buffer.isBuffer(result)) return res.writeHead(200, { 'Content-Type': result.type || 'image/jpeg' }).end(result);
+      if (result.type && result.parts) {
+        res.writeHead(200, { 'Content-Type': result.type, 'Content-Length': result.parts.reduce((n, part) => n + part.length, 0) });
+        for (const part of result.parts) res.write(part);
+        return res.end();
+      }
       return sendJson(res, 200, result);
     } finally { if (write) workroom.busy = false; }
   }
@@ -727,6 +734,7 @@ function shutdown() {
   clip.stop();
   phone.stop();
   watcher.stop();
+  workroom.objects.dismiss();
   server.close();
   setTimeout(() => process.exit(0), 300);
 }

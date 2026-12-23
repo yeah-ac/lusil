@@ -59,11 +59,12 @@ export const api = {
 };
 
 /** Uploads one file with progress. Resolves with the server's import result. */
+export const isRaw = file => /\.(dng|nef|cr2|cr3|arw|raf|rw2|orf|pef)$/i.test(file.name);
 export function uploadFile(file, album, onProgress) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     const params = new URLSearchParams({ album, name: file.name });
-    xhr.open('POST', `/api/import?${params}`);
+    xhr.open('POST', `/api/${isRaw(file) ? 'develop/source' : 'import'}?${params}`);
     xhr.setRequestHeader('X-Gallery-Admin', '1');
     xhr.setRequestHeader('Content-Type', 'application/octet-stream');
     xhr.upload.onprogress = (event) => {
@@ -74,7 +75,7 @@ export function uploadFile(file, album, onProgress) {
       try {
         data = JSON.parse(xhr.responseText);
       } catch {}
-      if (xhr.status >= 200 && xhr.status < 300) resolve(data);
+      if (xhr.status >= 200 && xhr.status < 300) resolve(isRaw(file) ? { ...data, status: "imported", name: file.name } : data);
       else reject(new Error(data.error || `Upload failed (${xhr.status})`));
     };
     xhr.onerror = () => reject(new Error('Upload failed — is the admin server still running?'));

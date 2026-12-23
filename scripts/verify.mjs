@@ -6,6 +6,11 @@ import { execFileSync } from 'node:child_process';
 import { statSync, mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+/** Browser tests and their tools stay in this repository. */
+function noTests(paths, pkg) {
+  for (const path of paths) assert.doesNotMatch(path, /playwright|(?:^|[/\\])tests?(?:[/\\]|$)|\.(?:spec|test)\.[cm]?js$/i);
+  assert.doesNotMatch(JSON.stringify([pkg.scripts, pkg.dependencies, pkg.devDependencies, pkg.optionalDependencies, pkg.peerDependencies]), /playwright|test:browser/i);
+}
 const work = mkdtempSync(join(tmpdir(), 'lusil-verify-'));
 const files = readdirSync('dist/packages').filter(name => name.endsWith('.tgz'));
 assert.equal(files.length, 2);
@@ -18,6 +23,7 @@ try {
     assert.equal(pkg.license, 'MIT');
     assert.ok(existsSync(join(target, 'package/LICENSE')));
     for (const bin of Object.values(pkg.bin || {})) assert.ok(existsSync(join(target, 'package', bin)));
+    noTests(readdirSync(target, { recursive: true }), pkg);
   }
   const cli = join(work, 'create-lusil/package/index.mjs');
   const output = join(work, 'my pictures');
@@ -26,6 +32,8 @@ try {
   await verifyStudio(join(work, 'lusil-studio/package/astro.mjs'), output);
   assert.doesNotMatch(readFileSync('starter/dist-demo/index.html', 'utf8'), /Open Studio|open-studio/);
   const names = Object.entries(template());
+  noTests(names.map(([rel]) => rel), JSON.parse(template()['package.json']));
+  for (const name of ['starter', 'packages/studio']) assert.doesNotMatch(readFileSync(join(name, 'package-lock.json'), 'utf8'), /playwright/i, name);
   for (const [rel, data] of names) assert.deepEqual(readFileSync(join(output, rel)), data, rel);
   const pkg = JSON.parse(readFileSync(join(output, 'package.json')));
   assert.equal(pkg.dependencies['@lusil/studio'], JSON.parse(readFileSync(join(work,'lusil-studio/package/package.json'))).version);
@@ -67,9 +75,11 @@ try {
   }
   for (const label of ['Similar shots','Rename album','Move album up','Describe','Unnamed faces','Search places or coordinates','Fit all']) assert.ok(editor.includes(label), label);
   assert.match(demoPage('preview'), />Before<.*>After</s);
-  for (const asset of ['public/js/workspace.js','public/workspace.css','lib/develop.mjs','lib/workroom.mjs']) {
+  for (const asset of ['public/js/workspace.js','public/js/kernel.js','public/js/develop.js','public/js/raster.js','public/js/renderer.js','public/js/stage.js','public/js/finish.js','public/workspace.css','lib/develop.mjs','lib/workroom.mjs','lib/painting.mjs','lib/paint-worker.mjs','lib/raw.mjs','lib/objects.mjs','lib/object-worker.mjs','lib/object-clicks.mjs','lib/object-edges.mjs','lib/maps.mjs']) {
     assert.ok(existsSync(join(work,'lusil-studio/package',asset)), asset);
   }
+  // Models are downloaded by the person who wants them, never shipped.
+  for (const file of readdirSync(work, { recursive: true })) assert.doesNotMatch(file, /\.onnx(?:_data)?$/i);
   for (const file of readdirSync('starter/dist-demo', { recursive: true })) {
     assert.doesNotMatch(file, /(?:^|[/\\])(?:workspace\.(?:css|js)|collections\.json|versions\.json|.*\.(?:onnx|safetensors|tflite))$/i);
   }

@@ -292,7 +292,7 @@ export function BurstsView({ photosByKey, actions, onSelect, ai, assets }) {
                 <span class="burst-label">${p.flag === 'pick' ? 'Pick' : p.flag === 'reject' ? 'Reject' : p.name}</span>
               </button>`)}
           </div>
-          <div class="row-actions"><span class="muted">${albumLabel(g[0].album)} · ${g[0].date} ${g[0].time}</span><span class="spacer" /><button type="button" class="button small" disabled=${g.filter(p=>p.flag==='pick').length!==1} onClick=${() => actions.keepBest(g.find(p=>p.flag==='pick').key,g.map(p=>p.key))}>Keep only pick</button><button type="button" class="button small" onClick=${() => onSelect(g.map((p) => p.key))}>Select</button></div>
+          <div class="row-actions"><span class="muted">${albumLabel(g[0].album)} · ${g[0].date} ${g[0].time}</span><span class="spacer" /><button type="button" class="button small" onClick=${()=>actions.work(g.length>2?'Survey':'Compare',g[0].key,'Adjust',g.map(p=>p.key))}>${g.length>2?'Survey':'Compare'}</button><button class="button small" disabled=${g.filter(p=>p.flag==='pick').length!==1} onClick=${() => actions.keepBest(g.find(p=>p.flag==='pick').key,g.map(p=>p.key))}>Keep only pick</button><button type="button" class="button small" onClick=${() => onSelect(g.map((p) => p.key))}>Select</button></div>
         </section>`)}
     </div>
   `;

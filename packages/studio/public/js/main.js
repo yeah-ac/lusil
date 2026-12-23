@@ -1,4 +1,5 @@
-import { Workspace } from './workspace.js';
+import { labels, matches, stacksByPhoto } from './library-tools.js';
+import { Workspace, request as workRequest } from './workspace.js';
 import { render, Component } from 'preact';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { html, Icon, FILTERS, matchesSearch, sortPhotos, albumLabel, monthLabel, dateRange, plural, storageGet, storageSet } from './lib.js';
@@ -60,10 +61,10 @@ async function filesFromDrop(dataTransfer) {
 
 class Tile extends Component {
   shouldComponentUpdate(next) {
-    return next.photo !== this.props.photo || next.selected !== this.props.selected || next.focused !== this.props.focused;
+    return next.colour !== this.props.colour || next.stack !== this.props.stack || next.photo !== this.props.photo || next.selected !== this.props.selected || next.focused !== this.props.focused;
   }
 
-  render({ photo, selected, focused, onClick, onOpen }) {
+  render({ photo, colour, stack, selected, focused, onClick, onOpen }) {
     const suggestionCount = (photo.suggestions?.face?.length || 0) + (photo.suggestions?.content?.length || 0);
     const title = [photo.name, photo.keywords.join(', '), photo.description].filter(Boolean).join('\n');
     return html`
@@ -83,6 +84,8 @@ class Tile extends Component {
         ${photo.conflict && html`<span class="tile-warn" title="Name clash"><${Icon} name="warn" size=${12} /></span>`}
         ${photo.flag && html`<span class="tile-flag ${photo.flag}" title=${photo.flag === 'pick' ? 'Pick' : 'Reject'}><${Icon} name=${photo.flag === 'pick' ? 'flag' : 'x'} size=${11} /></span>`}
         <span class="tile-meta">
+          ${colour&&html`<span class="colour-dot" style=${{backgroundColor:colour}} title=${colour}/>`}
+          ${stack&&html`<span title=${stack.name}><${Icon} name="layers" size=${12}/>${stack.keys.length}</span>`}
           ${photo.keywords.length > 0 ? html`<span title=${photo.keywords.join(', ')}><${Icon} name="tag" size=${11} />${photo.keywords.length}</span>` : null}
           ${photo.lat != null ? html`<span title="Has location"><${Icon} name="pin" size=${11} /></span>` : null}
           ${photo.description ? html`<span title=${photo.description}><${Icon} name="quote" size=${11} /></span>` : null}
@@ -179,7 +182,16 @@ function App() {
   const fileInput = useRef(null);
   const folderInput = useRef(null);
 
+  const [library, setLibrary] = useState(null); // null until it arrives, false if it can't
+  const [rules, setRules] = useState({});
+  const [collection, setCollection] = useState('');
+  const [multi, setMulti] = useState(false);
+  const [showLayout,setShowLayout] = useState(false);
+  const [advanced, setAdvanced] = useState(false);
+  const groups = library?.groups || [];
+  const current = groups.find(g=>g.name===collection);
   const clearSelection = () => {
+    setMulti(false);
     setSelection(new Set());
     setAnchor(null);
     setFocusKey(null);
@@ -187,6 +199,9 @@ function App() {
   /** Every change of place or filter starts with nothing selected (and is a history entry). */
   const go = (changes = {}) => {
     const { view: nextView = 'library', filter: nextFilter, album: nextAlbum, tag: nextTag, person: nextPerson = null, section: nextSection = null } = changes;
+    if (changes.album !== undefined || changes.view !== undefined) {
+      setCollection(''); setRules({}); setAdvanced(false);
+    }
     setView(nextView);
     if (nextFilter !== undefined) setFilter(nextFilter);
     if (nextAlbum !== undefined) setAlbum(nextAlbum);
@@ -304,6 +319,7 @@ function App() {
       const r = readRoute();
       n.fromPop = true;
       setView(r.view);
+      setCollection(''); setRules({}); setAdvanced(false);
       setAlbum(r.album);
       setTag(r.tag);
       setFilter(r.filter);
@@ -360,13 +376,11 @@ function App() {
     return () => source.close();
   }, []);
 
-  // First open: offer the downloads once, while something recommended is missing.
-  const offeredSetup = useRef(false);
+  // The library stays usable while optional tools are being installed.
+  const [offerSetup, setOfferSetup] = useState(false);
   useEffect(() => {
-    if (!data || offeredSetup.current) return;
-    offeredSetup.current = true;
-    if (shouldOfferSetup(data.services?.assets, data.root)) setModal((m) => m || { type: 'setup' });
-  }, [data]);
+    if (data?.root) setOfferSetup(shouldOfferSetup(data.services?.assets, data.root));
+  }, [data?.root]);
 
   // Page title per place, so history and tabs read well.
   useEffect(() => {
@@ -417,6 +431,26 @@ function App() {
   // --- Derived lists ------------------------------------------------------------------------
 
   const allPhotos = useMemo(() => (data ? [...data.photos.values()] : []), [data?.photos]);
+  useEffect(()=>{ workRequest('library').then(setLibrary).catch(e=>{ setLibrary(false); setModal(m=>m?.type==='work'?null:m); toast(e.message,'error'); }); },[]);
+  const persist = async patch => {
+    if (!library) throw Error('Library settings unavailable');
+    setLibrary(await workRequest('library',{value:{...library,...patch}}));
+  };
+  const saveLibrary = patch => persist(patch).catch(e=>toast(e.message,'error'));
+  const openGroup = g => {
+    go({album:null, tag:g.tag||null, filter:g.filter||'all'});
+    const {search:q='',...rest}=g.filters||{};
+    setSmart(!!g.smart); setSearch(q); setDrawer(null); setCollection(g.name); setRules(rest);
+  };
+  const saveGroup = kind => {
+    const name=prompt(kind+' name')?.trim();
+    if (!name) return;
+    if(groups.some(g=>g.name===name)) return toast('Choose a different name','error');
+    const spec = kind==='Smart collection' ? {filter,tag,smart,filters:{...rules,album:album||rules.album,search}} : {keys:[...selection]};
+    if(kind==='Stack' && spec.keys.some(k=>stacks.has(k)))return toast('A photo already belongs to a stack','error');
+    const g={kind,name,...spec};
+    persist({groups:[...groups,g]}).then(()=>openGroup(g)).catch(e=>toast(e.message,'error'));
+  };
   const filterDef = FILTERS.find((f) => f.id === filter) || FILTERS[0];
 
   const smartOn = smart && data?.services?.clip?.state === 'ready' && search.trim().length > 1;
@@ -429,17 +463,22 @@ function App() {
     return () => clearTimeout(t);
   }, [smartOn, search]);
 
+  const stacks = useMemo(()=>stacksByPhoto(library?.groups||[],allPhotos),[library,allPhotos]);
+  const collapsed = !collection && !album && !tag && !search && filter==='all' && !Object.values(rules).some(Boolean);
   const visible = useMemo(() => {
     const rank = smartOn && smartResults ? new Map(smartResults.map((r, i) => [r.key, i])) : null;
     const list = allPhotos.filter((p) => selection.has(p.key) || (
-      filterDef.test(p)
+      (!collapsed || !stacks.has(p.key) || stacks.get(p.key).keys[0]===p.key)
+      && (!current?.keys || current.keys.includes(p.key))
+      && matches(p,rules,library?.labels?.[p.key])
+      && filterDef.test(p)
       && (!album || p.album === album)
       && (!tag || p.keywords.includes(tag))
       && (rank ? rank.has(p.key) : matchesSearch(p, search))
     ));
     if (rank) return list.sort((a, b) => (rank.get(a.key) ?? 1e9) - (rank.get(b.key) ?? 1e9));
     return sortPhotos(list, sort);
-  }, [allPhotos, filterDef, album, tag, search, sort, selection, smartOn, smartResults]);
+  }, [allPhotos, filterDef, album, tag, search, sort, selection, smartOn, smartResults, library, rules, current, collapsed, stacks]);
 
   const sections = useMemo(() => {
     if (group === 'none' || smartOn) return [{ id: 'all', title: smartOn ? 'Best matches first' : '', items: visible }];
@@ -498,7 +537,7 @@ function App() {
       const keys = rangeKeys(anchor, key);
       setSelection(new Set(event.metaKey || event.ctrlKey ? [...selection, ...keys] : keys));
       setFocusKey(key);
-    } else if (event.metaKey || event.ctrlKey) {
+    } else if (event.metaKey || event.ctrlKey || multi) {
       const next = new Set(selection);
       if (next.has(key)) next.delete(key);
       else next.add(key);
@@ -541,7 +580,18 @@ function App() {
 
   // --- Actions passed to the editors -------------------------------------------------------------
 
+  const selectionLabels = new Set(selected.map(p=>library?.labels?.[p.key]||''));
+  const work = (mode='Edit', key, tool='Adjust', subset) => {
+    const scope = subset || flat.map(p=>p.key);
+    const active = key || (selection.has(focusKey) && focusKey) || selected[0]?.key || scope[0];
+    if (!active) return;
+    if (library===false) return toast('Could not load library settings. Refresh Studio to try again.','error');
+    if (!scope.includes(active)) scope.unshift(active);
+    setMulti(false); setCull(null); setLightbox(null);
+    setModal({type:'work',mode,active,tool,scope,subset});
+  };
   const actions = {
+    work,
     toast,
     remember: (label, undo) => remember(label, undo),
     async edit(keys, op, label, { quiet = false } = {}) {
@@ -720,6 +770,11 @@ function App() {
       if (event.key === '?') setModal({ type: 'help' });
       return;
     }
+    if(!meta && !event.altKey) {
+      if(event.key.toLowerCase()==='e') return work();
+      if(event.key==='C') return work('Compare');
+      if(event.key.toLowerCase()==='n') return work('Survey');
+    }
     const cols = columns();
     switch (event.key) {
       case 'ArrowRight': event.preventDefault(); move(1, event.shiftKey); break;
@@ -841,7 +896,7 @@ function App() {
   };
 
   const currentAlbum = album ? data.albums.find((a) => a.id === album) : null;
-  const heading = currentAlbum ? currentAlbum.title || albumLabel(album) : tag ? tag : 'All photos';
+  const heading = current ? current.name : currentAlbum ? currentAlbum.title || albumLabel(album) : tag ? tag : 'All photos';
   const primaryFilters = ['all', 'unpublished', 'untagged', 'nolocation', 'suggestions', 'unreviewed'];
   const moreFilters = FILTERS.filter((f) => !primaryFilters.includes(f.id));
   const nav = (id, label, count, icon, lock) => html`
@@ -866,7 +921,7 @@ function App() {
         </div>
         ${['library', 'map', 'bursts'].includes(view) && html`
           <button class="button compact-only ${selection.size ? 'selected-editor' : ''}" aria-controls="details" onClick=${(e) => openDrawer('details', e)}>
-            <${Icon} name=${selection.size ? 'pencil' : 'layers'} /> ${selection.size ? 'Edit' : 'Info'}
+            <${Icon} name="layers" /> ${selection.size ? 'Details' : 'Info'}
           </button>`}
         <div class="topbar-actions">
           ${(processing.length > 0 || uploading > 0) && html`
@@ -888,7 +943,7 @@ function App() {
             </button>`}
           ${data.services?.phone?.running && html`<button type="button" class="activity" onClick=${() => go({ view: 'settings' })}><${Icon} name="phone" size=${14} /> Phone upload</button>`}
           <div class="split-button">
-            <button type="button" class="button" onClick=${() => fileInput.current.click()}><${Icon} name="upload" size=${15} /> Add photos</button>
+            <button type="button" class="button" title="Import JPEG, PNG, HEIC or RAW" onClick=${() => fileInput.current.click()}><${Icon} name="upload" size=${15} /> Add photos</button>
             <button type="button" class="button" onClick=${() => folderInput.current.click()} title="Add folder"><${Icon} name="folder" size=${15} /></button>
           </div>
           <button type="button" class="button primary" onClick=${() => setModal({ type: 'publish' })} disabled=${!data.git.available}>
@@ -896,7 +951,7 @@ function App() {
           </button>
           <button type="button" class="icon-button" title="Keyboard shortcuts" onClick=${() => setModal({ type: 'help' })}><${Icon} name="keyboard" /></button>
         </div>
-        <input ref=${fileInput} type="file" multiple accept=".jpg,.jpeg,.png,.heic,.heif,image/jpeg,image/png,image/heic,image/heif" hidden onChange=${(e) => { openImport([...e.currentTarget.files]); e.currentTarget.value = ''; }} />
+        <input ref=${fileInput} type="file" multiple accept=".dng,.nef,.cr2,.cr3,.arw,.raf,.rw2,.orf,.pef,.jpg,.jpeg,.png,.heic,.heif,image/jpeg,image/png,image/heic,image/heif" hidden onChange=${(e) => { openImport([...e.currentTarget.files]); e.currentTarget.value = ''; }} />
         <input ref=${folderInput} type="file" webkitdirectory multiple hidden onChange=${(e) => { openImport([...e.currentTarget.files]); e.currentTarget.value = ''; }} />
       </header>
 
@@ -911,6 +966,9 @@ function App() {
           ${nav('bursts', 'Similar shots', null, 'layers', !(data.ai.indexSize > 0) && needed(assets, 'similar'))}
           ${nav('tags', 'Tags', data.tags.length, 'tag')}
         </ul>
+        ${groups.length>0&&html`<h4>Collections</h4><ul class="library-groups">
+          ${groups.map(g=>html`<li key=${g.name}><button class=${'nav '+(collection===g.name?'active':'')} onClick=${()=>openGroup(g)}><span class="nav-label"><${Icon} name=${g.kind==='Stack'?'layers':'grid'} size=${15}/>${g.name}</span><span class="count">${g.keys?.length??'Smart'}</span></button></li>`)}
+        </ul>`}
         <h4>Albums</h4>
         <ul class="albums">
           ${data.albums.map((a) => html`
@@ -923,7 +981,7 @@ function App() {
             </li>`)}
         </ul>
         <ul class="sidebar-foot">
-          ${setupMissing.length > 0 && html`<li><button type="button" class="nav" onClick=${() => setModal({ type: 'setup' })}><span class="nav-label"><${Icon} name="download" size=${15} />Set up</span><span class="count">${setupMissing.length}</span></button></li>`}
+          ${assets.some(a=>!a.installed) && html`<li><button type="button" class="nav" onClick=${() => setModal({ type: 'setup' })}><span class="nav-label"><${Icon} name="download" size=${15} />Optional tools</span></button></li>`}
           ${problemsCount > 0 && html`<li><a class="nav ${view === 'problems' ? 'active' : ''}" aria-current=${view === 'problems' ? 'page' : undefined} ...${link({ view: 'problems' })}><span class="nav-label"><${Icon} name="warn" size=${15} />Needs attention</span><span class="count warn">${problemsCount}</span></a></li>`}
           ${nav('settings', 'Settings', null, 'settings')}
         </ul>
@@ -931,6 +989,10 @@ function App() {
 
       <main class="content" inert=${drawer ? true : undefined}>
         ${view === 'library' && html`
+          ${offerSetup && setupMissing.length>0 && html`<div class="setup-notice">
+            <button class="link" onClick=${()=>setModal({type:'setup'})}>Set up optional tools</button>
+            <button class="icon-button" aria-label="Dismiss setup" onClick=${()=>{storageSet('setupSeen:'+data.root,true);setOfferSetup(false)}}><${Icon} name="x" size=${15}/></button>
+          </div>`}
           <div class="content-head">
             <div class="content-title">
               ${album && editingAlbum
@@ -944,11 +1006,14 @@ function App() {
               <span class="muted">${plural(visible.length, 'photo')}${selection.size ? ` · ${selection.size} selected` : ''}</span>
             </div>
             <div class="content-tools">
-              <button class="button small" onClick=${()=>setModal({type:'work'})}>Develop</button>
-              ${flat.length > 0 && html`<button type="button" class="button small" onClick=${() => setCull(focusKey || flat[0].key)} title="Review (R)"><${Icon} name="flag" size=${14} /> Review</button>`}
               ${selection.size > 0
                 ? html`<button type="button" class="button small" onClick=${clearSelection}><${Icon} name="x" size=${14} /> Clear selection</button>`
                 : visible.length > 0 && html`<button type="button" class="button small" onClick=${() => setSelection(new Set(flat.map((p) => p.key)))}><${Icon} name="check" size=${14} /> Select all</button>`}
+              <button class="button small compact-only" aria-pressed=${multi} onClick=${()=>multi?setMulti(false):selection.size?clearSelection():setMulti(true)}>${multi?'Done':selection.size?'Clear':'Select'}</button>
+              <button class="button small" aria-expanded=${showLayout} onClick=${()=>setShowLayout(!showLayout)}><${Icon} name="grid" size=${14}/> View</button>
+            </div>
+          </div>
+          ${showLayout && html`<div class="layout-options">
               <select class="control" value=${group} onChange=${(e) => { setGroup(e.currentTarget.value); storageSet('group', e.currentTarget.value); }} aria-label="Group by">
                 <option value="album">By album</option>
                 <option value="month">By month</option>
@@ -961,9 +1026,16 @@ function App() {
                 <option value="rating">Rating</option>
               </select>
               <input type="range" min="90" max="320" step="10" value=${size} onInput=${(e) => { const v = Number(e.currentTarget.value); setSize(v); storageSet('size', v); }} aria-label="Thumbnail size" />
-            </div>
-          </div>
+          </div>`}
+          ${flat.length>0 && html`<div class="photo-modes"  role="group" aria-label="Photo tools">
+            <button class="button primary" onClick=${()=>work()} title="Edit photo (E)"><${Icon} name="pencil" size=${15}/> Edit photo</button>
+            <button class="button" onClick=${()=>setCull(selected[0]?.key||flat[0].key)} title="Review (R)"><${Icon} name="flag" size=${15}/> Review</button>
+            <button class="button" disabled=${flat.length<2} onClick=${()=>work('Compare')} title="Compare two photos (Shift C)"><${Icon} name="compare" size=${15}/> Compare</button>
+            <button class="button" disabled=${flat.length<2} onClick=${()=>work('Survey')} title="View up to six photos (N)"><${Icon} name="grid" size=${15}/> Survey</button>
+          </div>`}
+          ${current&&html`<div class="collection-bar"><span>${current.kind}</span><button class="link" onClick=${()=>{setSearch('');go({album:null,tag:null,filter:'all'})}}>Clear</button><button class="link" onClick=${()=>{if(confirm('Remove this group and keep its photos?')){saveLibrary({groups:groups.filter(g=>g!==current)});go({album:null})}}}>Remove group</button></div>`}
           <div class="filter-bar">
+            <button class=${'filter-chip '+(advanced||Object.values(rules).some(Boolean)?'on':'')} aria-expanded=${advanced} onClick=${()=>setAdvanced(!advanced)}>Filters ${advanced?'−':'+'}</button>
             ${primaryFilters.map((id) => {
               const f = FILTERS.find((x) => x.id === id);
               return html`<button type="button" key=${id} class="filter-chip ${filter === id ? 'on' : ''}" onClick=${() => go({ filter: id })}>${id === 'all' ? 'All' : f.label}${id !== 'all' ? html` <span class="count">${counts[id]}</span>` : ''}</button>`;
@@ -973,6 +1045,15 @@ function App() {
               ${moreFilters.map((f) => html`<option value=${f.id}>${f.label} (${counts[f.id]})</option>`)}
             </select>
           </div>
+          ${advanced&&html`<div class="photo-filters">
+            ${Object.entries({album:'Album',camera:'Camera',iso:'ISO',focal:'Focal length',fNumber:'Aperture',exposure:'Shutter',date:'Date',flag:'Flag',rating:'Minimum stars',label:'Colour'}).map(([field,title])=>{
+              const options=field==='label'?labels:field==='rating'?[1,2,3,4,5]:[...new Set(allPhotos.map(p=>p[field]).filter(Boolean))];
+              if(!options.length)return null;
+              return html`<label>${title}<select class="control" value=${rules[field]||''} onChange=${e=>{clearSelection();setRules({...rules,[field]:e.target.value})}}><option value="">Any</option>${options.map(v=>html`<option value=${v}>${v}</option>`)}</select></label>`;
+            })}
+            <button class="button small" onClick=${()=>{clearSelection();setRules({})}}>Reset filters</button>
+            <button class="button small" onClick=${()=>saveGroup('Smart collection')}>Save smart collection</button>
+          </div>`}
           <div class="grid-scroll">
             ${processing.length > 0 && html`
               <section class="grid-section">
@@ -984,7 +1065,7 @@ function App() {
             ${visible.length === 0 && processing.length === 0 && html`
               <div class="empty">
                 ${allPhotos.length === 0
-                  ? html`<h2>No photos yet</h2><button type="button" class="button primary" onClick=${() => fileInput.current.click()}><${Icon} name="upload" size=${15} /> Add photos</button>`
+                  ? html`<h2>No photos yet</h2><button type="button" class="button primary" title="Import JPEG, PNG, HEIC or RAW" onClick=${() => fileInput.current.click()}><${Icon} name="upload" size=${15} /> Add photos</button>`
                   : html`<h2>No photos</h2>${(filter !== 'all' || album || tag || search) && html`<button type="button" class="button small" onClick=${() => { setSearch(''); go({ filter: 'all', album: null, tag: null }); }}>Show all photos</button>`}`}
               </div>`}
             ${sections.map((section) => html`
@@ -998,7 +1079,7 @@ function App() {
                     }}>Select</button>
                   </h2>`}
                 <div class="grid">
-                  ${section.items.map((p) => html`<${Tile} key=${p.key} photo=${p} selected=${selection.has(p.key)} focused=${focusKey === p.key} onClick=${onTileClick} onOpen=${onTileOpen} />`)}
+                  ${section.items.map((p) => html`<${Tile} colour=${library?.labels?.[p.key]} stack=${collapsed&&stacks.get(p.key)} key=${p.key} photo=${p} selected=${selection.has(p.key)} focused=${focusKey === p.key} onClick=${onTileClick} onOpen=${onTileOpen} />`)}
                 </div>
               </section>`)}
           </div>`}
@@ -1018,6 +1099,16 @@ function App() {
             <strong>${selected.length === 1 ? selected[0].name : plural(selected.length, 'photo')}</strong>
             <button type="button" class="icon-button" title="Deselect (Esc)" aria-label="Deselect" onClick=${clearSelection}><${Icon} name="x" /></button>
           </div>`}
+        ${selected.length>0&&html`<div class="selection-tools">
+          ${selected.length===1 ? html`
+            ${['Adjust','Crop','Mask','Export'].map(tool=>html`<button class="button small" onClick=${()=>work('Edit',selected[0].key,tool)}>${tool}</button>`)}`
+          :html`<button class="button primary" onClick=${()=>work(selected.length===2?'Compare':'Survey')}>${selected.length===2?'Compare':'Survey'}</button>
+            <button class="button small" onClick=${()=>work('Edit',selected[0].key,'Presets')}>Sync edits</button>
+            <button class="button small" onClick=${()=>saveGroup('Stack')}>Stack</button>`}
+          ${selected.length===1 && stacks.has(selected[0].key) && html`<button class="button small" onClick=${()=>openGroup(stacks.get(selected[0].key))}>Open stack</button>`}
+          <button class="button small" onClick=${()=>saveGroup('Collection')}>+ Collection</button>
+          <select aria-label="Colour label" class="control" disabled=${!library} value=${selectionLabels.size>1?'mixed':library?.labels?.[selected[0].key]||''} onChange=${e=>saveLibrary({labels:{...library.labels,...Object.fromEntries(selected.map(p=>[p.key,e.target.value]))}})}><option value="mixed" disabled hidden>Mixed labels</option><option value="">No label</option>${labels.map(v=>html`<option>${v}</option>`)}</select>
+        </div>`}
         ${selected.length === 1 && html`<${SingleEditor} key=${selected[0].key} photo=${selected[0]} allPhotos=${allPhotos} tags=${data.tags} actions=${actions} ai=${data.ai} refs=${refs} config=${data.config} presets=${data.presets} clip=${data.services?.clip} assets=${assets} />`}
         ${selected.length > 1 && html`<${BatchEditor} photos=${selected} allPhotos=${allPhotos} tags=${data.tags} actions=${actions} ai=${data.ai} refs=${refs} presets=${data.presets} clip=${data.services?.clip} assets=${assets} />`}
       </aside>`}
@@ -1042,14 +1133,20 @@ function App() {
             if (importHidden) toast(`Added ${plural(added, 'photo')} to ${albumLabel(albumId)}`);
           }}
         />`}
-      ${modal?.type === 'work' && html`<${Workspace} photos=${allPhotos} selected=${selected} actions=${actions} assets=${assets} onClose=${()=>setModal(null)} />`}
+      ${modal?.type === 'work' && library && html`<${Workspace} initialMode=${modal.mode} initialTool=${modal.tool} activeKey=${modal.active} data=${library} persist=${persist} photos=${modal.scope.map(k=>data.photos.get(k)).filter(Boolean)} selected=${modal.subset ? modal.subset.map(k=>data.photos.get(k)).filter(Boolean) : selected} actions=${actions} assets=${assets} onClose=${(active,keys)=>{
+        setModal(null);
+        if(view==='library' && active){
+          if(keys.length>1){setFocusKey(active);setSelection(new Set(keys));setAnchor(active)}
+          else selectOnly(active);
+        }
+      }} />`}
       ${modal?.type === 'publish' && html`<${PublishDialog} onClose=${() => setModal(null)} toast=${toast} />`}
       ${modal?.type === 'help' && html`<${ShortcutsHelp} onClose=${() => setModal(null)} />`}
-      ${modal?.type === 'setup' && html`<${SetupDialog} assets=${assets} focus=${modal.focus} project=${data.root} toast=${toast} onClose=${() => setModal(null)} />`}
+      ${modal?.type === 'setup' && html`<${SetupDialog} assets=${assets} focus=${modal.focus} project=${data.root} toast=${toast} onClose=${() => {setOfferSetup(false);setModal(null)}} />`}
       ${modal?.type === 'gpx' && html`<${GpxDialog} keys=${modal.keys} onClose=${() => setModal(null)} actions=${actions} photosByKey=${data.photos} />`}
       ${cull && html`<${CullMode} photos=${flat} startKey=${cull} actions=${actions} onClose=${() => setCull(null)} />`}
       ${modal?.type === 'confirm' && html`<${Confirm} ...${modal} onClose=${() => setModal(null)} />`}
-      ${lightboxPhoto && html`<${Lightbox} photo=${lightboxPhoto} onClose=${() => setLightbox(null)} onStep=${lightboxStep} />`}
+      ${lightboxPhoto && html`<${Lightbox} onEdit=${key=>work('Edit',key)} photo=${lightboxPhoto} onClose=${() => setLightbox(null)} onStep=${lightboxStep} />`}
 
       <${Toasts} toasts=${modal?.type === 'setup' ? toasts.filter((t) => t.source !== 'assets') : toasts} onUndo=${(t) => { setToasts((prev) => prev.filter((x) => x.id !== t.id)); runUndo(t.undo); }} onClose=${(id) => setToasts((prev) => prev.filter((t) => t.id !== id))} />
     </div>
