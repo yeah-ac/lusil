@@ -1,9 +1,9 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Run Lusil Studio on your computer, turn edited JPEGs into albums and publish your gallery with GitHub and Cloudflare Pages."><title>Studio guide · Lusil</title><link rel="canonical" href="https://lusil.yeah.ac/docs/">
+<meta name="description" content="Run Lusil Studio on your computer, edit RAW files and JPEGs and publish your gallery with GitHub and Cloudflare Pages."><title>Studio guide · Lusil</title><link rel="canonical" href="https://lusil.yeah.ac/docs/">
 <link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css"><meta property="og:title" content="Studio guide · Lusil"><meta property="og:type" content="website">
-<meta property="og:url" content="https://lusil.yeah.ac/docs/"><meta property="og:description" content="Curate photographs locally in Lusil Studio and publish a static site on your own domain.">
+<meta property="og:url" content="https://lusil.yeah.ac/docs/"><meta property="og:description" content="Edit RAW files and JPEGs locally in Lusil Studio and publish a gallery on your own domain.">
 <meta property="og:image" content="https://lusil.yeah.ac/studio/library.webp">
 <meta property="og:image:alt" content="Field Notes in the Studio library">
 <meta name="twitter:card" content="summary_large_image">
@@ -29,9 +29,14 @@
         <a href="#workflow">After a shoot</a>
         <a href="#install">Installation</a>
         <a href="#studio">Your first album</a>
+        <a href="#raw">RAW and XMP</a>
         <a href="#importing">Folders and phones</a>
         <strong>Edit a shoot</strong>
         <a href="#review">Review and rate</a>
+        <a href="#compare">Compare and Survey</a>
+        <a href="#develop">Edit photo</a>
+        <a href="#masks">Masks and brush</a>
+        <a href="#apply">Presets and export</a>
         <a href="#tags">Captions and tags</a>
         <a href="#suggestions">Tag suggestions</a>
         <a href="#search">Search and filters</a>
@@ -59,9 +64,9 @@
     <p class="lead">Lusil Studio runs on your computer. We recommend <a href="#cloudflare">Cloudflare Pages</a> with GitHub to keep your gallery online, even when your computer is off.</p>
     <section id="workflow" tabindex="-1">
       <h2>Where Lusil fits after a shoot</h2>
-      <p>Say you come home with 300 frames and want to share twelve. Back up your originals and edit the keepers in Lightroom, Capture One or the editor you already use. Export those twelve as JPEGs. This is where Lusil comes in.</p>
+      <p>Say you come home with 300 frames and want to share twelve. Back up your originals. You can compare and edit frames in Studio or bring in finished JPEGs from your usual editor.</p>
       <ol>
-        <li><strong>On your computer</strong>, open Studio in a browser. Import the JPEGs into an album, pick the opening frame, write captions and check names and locations. Keep your RAW files and catalogue in your usual backup routine.</li>
+        <li><strong>On your computer</strong>, open Studio in a browser. Import your photos into an album, pick the opening frame, write captions and check names and locations. Keep your RAW files and catalogue in your usual backup routine.</li>
         <li><strong>In the local gallery</strong>, see how the album reads from start to finish. You can try a different theme or take a frame out before anyone sees it.</li>
         <li><strong>When you publish</strong>, Studio sends your selected changes to your private GitHub repository. Cloudflare Pages builds the public gallery from that copy. Visitors see the photographs and pages you publish. The editor stays on your machine.</li>
       </ol>
@@ -101,6 +106,13 @@ npm run dev</code></pre>
       <p>Click a frame to open its inspector. Give it a caption, then press <kbd>P</kbd> outside the text field. Switch to the gallery tab and refresh. Your pick should appear on the home page.</p>
       <p><a href="https://demo.lusil.yeah.ac/play/?view=album">Open the six landscapes in Studio ↗</a></p>
     </section>
+    <section id="raw" tabindex="-1">
+      <h2>Develop RAW files locally</h2>
+      <p>Install darktable on the computer running Studio. Choose <strong>Add photos</strong> and select your RAW files. Camera support depends on your installed version of darktable. If Studio can’t find it, set <code>LUSIL_DARKTABLE</code> to the full path of <code>darktable-cli</code> before starting Studio.</p>
+      <p>Studio opens a 16-bit version for editing and makes a matching JPEG for the gallery. If darktable can only supply a JPEG, Studio edits that copy. Allow about 145 MB per 24-megapixel 16-bit frame. Studio caches the last 24 and develops older frames again when you reopen them.</p>
+      <h3>Already imported the JPEG?</h3>
+      <p>Open <strong>Edit photo → History → Pair RAW or re-export</strong> to work from the RAW or a revised export on the same photo. Switch back under <strong>History → Files</strong>. Choose <strong>Read XMP</strong> to review keywords, stars and the colour label. Studio preserves externally edited sidecars and writes a separate <code>.lusil.xmp</code> file when needed.</p>
+    </section>
     <section id="importing" tabindex="-1">
       <h2>Bring in the next shoot</h2>
       <p>For a memory card, use the folder button beside <strong>Add photos</strong>. Studio skips exact duplicates. If two different shots share a filename, check the import summary before you clear the card.</p>
@@ -131,6 +143,59 @@ npm run dev</code></pre>
         <figcaption>For this example we imported two exports of one AI-generated group portrait. Studio grouped them together.</figcaption>
       </figure>
       <p><a href="https://demo.lusil.yeah.ac/play/?view=similar">Compare similar shots ↗</a></p>
+    </section>
+    <section id="compare" tabindex="-1">
+      <h2>Compare a burst and group your picks</h2>
+      <p>Select two frames in the grid and press <kbd>Shift</kbd> + <kbd>C</kbd> for <strong>Compare</strong>. For a wider selection, press <kbd>N</kbd> for <strong>Survey</strong> and check up to six frames in the filmstrip.</p>
+      <figure>
+        <a class="screen" href="/studio/survey.webp"><img src="/studio/survey.webp" width="1440" height="880" loading="lazy" alt="Enlarge Survey showing six Field Notes landscapes with individual histograms"></a>
+        <figcaption>Check the six landscapes together in Survey, then choose two for Compare.</figcaption>
+      </figure>
+      <p>Choose <strong>Linked 1:1</strong> and drag to inspect the same detail in every frame. Try <strong>Suggest sharpest</strong> as a starting point. It checks edges and clipping, so grain or a textured background can sway the result. It never rejects a frame. In Similar shots, <strong>Keep only pick</strong> rejects the rest of the group.</p>
+      <h3>Collections and stacks</h3>
+      <p>Use <strong>Filters</strong> to save a smart collection, or select frames and choose <strong>+ Collection</strong> in the details panel for a fixed set. Choose <strong>Stack</strong> to show just the first frame of a burst in the filmstrip. Open the stack by name to see every frame.</p>
+    </section>
+    <section id="develop" tabindex="-1">
+      <h2>Adjust light, colour and crop</h2>
+      <p>In your local library, select a frame and press <kbd>E</kbd> for <strong>Edit photo</strong>. Studio saves changes as you work. The gallery stays as it was until you <a href="#apply">apply the edit</a>.</p>
+      <figure>
+        <a class="screen" href="/studio/develop.webp"><img src="/studio/develop.webp" width="1440" height="880" loading="lazy" alt="Enlarge Edit photo showing the lake with highlights at −32 and shadows at +35"></a>
+        <figcaption>Lower the highlights to soften the sky and lift the shadows to reveal detail on the hillside.</figcaption>
+      </figure>
+      <ol>
+        <li>In <strong>Edit</strong>, try <strong>Auto</strong> for light. Choose <strong>Pick a neutral</strong> and click something grey or white to set white balance. Double-click a slider to reset it or click its number to enter a value.</li>
+        <li>Adjust individual colours in the mixer, grade shadows and highlights or shape each channel’s tone curve. Check the preview histogram and press <kbd>J</kbd> to show clipping.</li>
+        <li>In <strong>Crop</strong>, drag a corner to resize, inside to move or outside to rotate. Try <strong>Level</strong> when the horizon is clear.</li>
+        <li>Press <kbd>Y</kbd> for a split view or <kbd>\</kbd> to see the original. Open <strong>History</strong> to return to a step, a saved version or the original.</li>
+      </ol>
+      <p>Live previews use WebGL 2. Without it, each change takes longer to render.</p>
+    </section>
+    <section id="masks" tabindex="-1">
+      <h2>Edit part of a photograph</h2>
+      <p>Open <strong>Mask</strong> to adjust light, colour or detail in one area. Use a linear gradient for a sky, a radial gradient around a face, or select a brightness or colour range. You can combine up to eight masks per photo.</p>
+      <figure>
+        <a class="screen" href="/studio/brush.webp"><img src="/studio/brush.webp" width="1440" height="880" loading="lazy" alt="Enlarge Brush mask with a red stroke over the lake and exposure set to +0.40"></a>
+        <figcaption>Turn on Overlay to see where you’ve painted. Turn it off to judge the change in exposure.</figcaption>
+      </figure>
+      <h3>Select an object and refine the edges</h3>
+      <ol>
+        <li>Install <a href="#downloads">Click to select</a>. Choose <strong>Object</strong> and click a jacket. Click again on anything missing. Hold Option (Alt on Windows) and click to subtract.</li>
+        <li>Click a dot to switch between <strong>Whole</strong>, <strong>Part</strong> and <strong>Detail</strong>, change whether it adds or subtracts, or remove it.</li>
+        <li>Press <kbd>B</kbd> for <strong>Brush</strong>. Paint in a missed cuff or hold Option or Alt to paint out the hand. Brush strokes survive changes to the dots. Studio saves the selection with the edit.</li>
+      </ol>
+      <p>Use <strong>Change colour</strong> to recolour the jacket while keeping the folds visible. Use <strong>Hue</strong> to shift its existing colours. Adjust <strong>Mask strength</strong> to scale all the changes together.</p>
+    </section>
+    <section id="apply" tabindex="-1">
+      <h2>Share a look and save the result</h2>
+      <p>In <strong>Presets</strong>, hover to preview a look, click to keep it and adjust its strength. Check frames in the filmstrip and choose <strong>Match all checked photos</strong> to share the look. You can also copy and paste it with ⌘C and ⌘V on Mac or Ctrl+C and Ctrl+V on Windows. Each frame keeps its crop and masks.</p>
+      <figure>
+        <a class="screen" href="/studio/presets.webp"><img src="/studio/presets.webp" width="1440" height="880" loading="lazy" alt="Enlarge Preset previews of the lake including Clean, Golden, Soft film and Deep"></a>
+        <figcaption>Compare the warmth of Golden with the cooler tones of Coast before choosing a look.</figcaption>
+      </figure>
+      <h3>Update the gallery</h3>
+      <p><strong>Apply to gallery</strong> replaces the local gallery copies at their existing URLs. It needs the local original and the standard image pipeline. <strong>Apply all</strong> updates every edited photo in turn. If one fails, earlier updates stay in place. Check the gallery before you <a href="#publish">publish</a>.</p>
+      <h3>Download a separate file</h3>
+      <p>Choose <strong>Export</strong> for a JPEG without embedded metadata. Web limits the long edge to 2,048 pixels, Print to 6,000 and Full keeps the edited dimensions. Choose <strong>16-bit TIFF</strong> for further editing or printing.</p>
     </section>
     <section id="tags" tabindex="-1">
       <h2>Help people find a photograph</h2>
@@ -182,11 +247,12 @@ npm run dev</code></pre>
     </section>
     <section id="downloads" tabindex="-1">
       <h2>Choose what to download</h2>
-      <p>Open <strong>Settings → Downloads</strong>. Start with the one feature you’ll use today. Studio starts processing the library after the download finishes. A large collection can take a while.</p>
-      <figure>
-        <a href="/studio/downloads.webp"><img src="/studio/downloads.webp" width="836" height="331" loading="lazy" alt="Enlarge screenshot. The four optional downloads with their sizes and features"></a>
-        <figcaption>You can come back here whenever you need another feature.</figcaption>
-      </figure>
+      <p>Open <strong>Settings → Downloads</strong> in local Studio. Sizes exclude files you already have. Expand <strong>Individual downloads</strong> for a single tool. The playground skips these downloads.</p>
+      <ul>
+        <li><strong>Library and portrait tools</strong> (about 36 MB) includes faces, similar shots, available place names and the portrait model for Subject and Background masks.</li>
+        <li><strong>Click to select</strong> (78 MB) enables <a href="#masks">object masks</a>. The brush and gradients work without it.</li>
+        <li><strong>Visual search and suggestions</strong> lets you search by description and get tag suggestions from the image.</li>
+      </ul>
       <h3>Check progress</h3>
       <p><strong>Settings → Faces &amp; similarity</strong> shows the face scan and similarity index. <strong>Search &amp; places</strong> shows the description index and place data. Download <strong>Place names</strong> for town and country tag suggestions from GPS coordinates.</p>
     </section>
@@ -305,13 +371,14 @@ npm run preview</code></pre>
         <li>In <code>site.config.mjs</code>, set <code>url</code> to the address visitors should use, such as <code>https://photos.example.com</code>, without a trailing slash. Commit and push that file with Git so the sitemap and link previews use the right address.</li>
       </ol>
       <h3>Publish the next shoot</h3>
-      <p>Open the same gallery folder, run <code>npm run dev</code> and click <strong>Open Studio</strong>. Add the new JPEGs, check the album and choose <strong>Publish → Commit and push</strong>. In Cloudflare, check that the latest production deployment matches your commit. Open the live album on your phone before sending the link.</p>
+      <p>Open the same gallery folder, run <code>npm run dev</code> and click <strong>Open Studio</strong>. Add the new photos, check the album and choose <strong>Publish → Commit and push</strong>. In Cloudflare, check that the latest production deployment matches your commit. Open the live album on your phone before sending the link.</p>
       <p>If the site hasn’t changed, check the repository and production branch, then read the first error in the deployment log. If the gallery is missing from the repository picker, check which repositories the Cloudflare GitHub app can access.</p>
       <p>Cloudflare’s guides cover <a href="https://developers.cloudflare.com/pages/get-started/git-integration/">connecting Git</a>, <a href="https://developers.cloudflare.com/pages/configuration/build-configuration/">build settings</a>, <a href="https://developers.cloudflare.com/pages/configuration/build-image/">Node versions</a> and <a href="https://developers.cloudflare.com/pages/configuration/custom-domains/">custom domains</a>.</p>
       <p>Using a different static host? Upload only the contents of <code>dist/</code> after checking your local production preview.</p>
     </section>
     <section id="backup" tabindex="-1">
       <h2>Keep a second copy</h2>
+      <p>Studio folder backups include sources, edits and collections under <code>workspace</code>. If you use a custom backup command, include <code>.lusil/sources</code>, <code>.lusil/develop</code> and <code>.lusil/collections.json</code> if you use the default paths.</p>
       <p>Your website contains web copies. If you lose the originals, cloning the gallery repository won’t bring them back.</p>
       <ol>
         <li>Open <strong>Settings → Backup</strong>. Choose a private folder on another drive or in a synced location. Decide whether to include gallery edits and tags. These can contain names and face labels.</li>
@@ -360,6 +427,9 @@ npm run preview</code></pre>
         <dt>Esc / Space</dt><dd>Clear the selection / view large.</dd>
         <dt>T / C / L</dt><dd>Add tags, edit a caption or search for a location.</dd>
         <dt>P / X / U</dt><dd>Pick, reject or clear the flag.</dd>
+        <dt>E / Shift + C / N</dt><dd>Open Edit photo, Compare or Survey from the grid.</dd>
+        <dt>Q / W / A / S / E / D</dt><dd>In Edit photo, hold a key and drag, scroll or use the arrows to adjust exposure, contrast, highlights, shadows, temperature or vibrance respectively.</dd>
+        <dt>Z / J / Y</dt><dd>Zoom, show clipping or split the before and after views in Edit photo.</dd>
         <dt>R</dt><dd>Open Review. Use 0–5 there to set stars.</dd>
         <dt>1–9</dt><dd>Accept a numbered tag suggestion in the library.</dd>
         <dt>⌘ / Ctrl + Shift + C</dt><dd>Copy tags, caption and location.</dd>

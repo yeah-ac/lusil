@@ -1,11 +1,11 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Lusil Studio — Curate and publish a photography gallery</title>
-<meta name="description" content="Curate your photographs locally and publish a fast, personal gallery on your own domain. Open source and MIT licensed.">
+<title>Lusil Studio — Edit photos and publish a gallery</title>
+<meta name="description" content="Edit RAW files and JPEGs locally in Lusil Studio and publish a gallery on your own domain. Open source and MIT licensed.">
 <link rel="canonical" href="https://lusil.yeah.ac/"><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="/style.css">
-<meta property="og:title" content="Lusil Studio — Curate and publish a photography gallery"><meta property="og:type" content="website">
-<meta property="og:url" content="https://lusil.yeah.ac/"><meta property="og:description" content="Curate photographs locally in Lusil Studio and publish a static site on your own domain.">
+<meta property="og:title" content="Lusil Studio — Edit photos and publish a gallery"><meta property="og:type" content="website">
+<meta property="og:url" content="https://lusil.yeah.ac/"><meta property="og:description" content="Edit RAW files and JPEGs locally in Lusil Studio and publish a gallery on your own domain.">
 <meta property="og:image" content="https://lusil.yeah.ac/studio/library.webp">
 <meta property="og:image:alt" content="Lusil Studio showing the Field Notes library and photo inspector">
 <meta name="twitter:card" content="summary_large_image">
@@ -24,7 +24,7 @@
   <div class="intro">
     <div>
       <h1>From camera <em>to gallery</em></h1>
-      <p>Choose your favourite frames in Studio, add captions and publish a photo gallery on your own domain.</p>
+      <p>Choose your favourite frames, edit RAW files and JPEGs on your computer and publish a photo gallery on your own domain.</p>
     </div>
     <div class="actions">
       <a class="start" href="/docs/">Get started →</a>
@@ -53,15 +53,28 @@
       <span class="number" aria-hidden="true">02</span>
       <h2>Choose the photographs</h2>
       <p>Open Review to see one photograph at a time. Press <kbd>P</kbd> to pick the lake for the home page, <kbd>X</kbd> to reject a frame or <kbd>U</kbd> to clear the flag. For a burst, <a href="https://demo.lusil.yeah.ac/play/?view=similar">compare similar shots</a> side by side.</p>
+      <p>In local Studio, <a href="/docs/#compare">survey up to six frames</a>, then zoom in on the best two to check focus.</p>
       <p><a href="https://demo.lusil.yeah.ac/play/?view=review">Choose a cover ↗</a></p>
     </div>
     <a class="screen" href="/studio/review.webp">
       <img src="/studio/review.webp" width="1440" height="880" loading="lazy" alt="Enlarge screenshot of Review mode with the lake photograph, pick and reject controls and star ratings">
     </a>
   </section>
-  <section id="people" class="step">
+  <section id="develop" class="step">
     <div>
       <span class="number" aria-hidden="true">03</span>
+      <h2>Bring out the detail in the lake</h2>
+      <p>Open a JPEG or <a href="/docs/#raw">develop a RAW file with darktable</a> in local Studio. Lower the highlights to soften the sky and lift the shadows on the hillside.</p>
+      <p>Use a <a href="/docs/#masks">brush or object mask</a> to brighten just the water. Try a <a href="/docs/#apply">preset across the album</a> without changing each frame’s crop or masks.</p>
+      <p><a href="/docs/#develop">Edit your first photograph →</a></p>
+    </div>
+    <a class="screen" href="/studio/develop.webp">
+      <img src="/studio/develop.webp" width="1440" height="880" loading="lazy" alt="Enlarge the lake photograph in Edit photo with the histogram and light controls">
+    </a>
+  </section>
+  <section id="people" class="step">
+    <div>
+      <span class="number" aria-hidden="true">04</span>
       <h2>Was June there too?</h2>
       <p>Our second album is <a href="https://demo.lusil.yeah.ac/albums/paris/">A weekend in Paris</a>. We named June in one photo. In the next, Studio picked her out of a group of four and asked us to check.</p>
       <p>Open <strong>People</strong> to review the matches. You decide which ones to keep.</p>
@@ -73,7 +86,7 @@
   </section>
   <section id="suggestions" class="step">
     <div>
-      <span class="number" aria-hidden="true">04</span>
+      <span class="number" aria-hidden="true">05</span>
       <h2>Tag the first frame</h2>
       <p>We tagged the first photo <em>autumn</em>. A minute later, we took another on the same stretch of river. Studio suggested the same tag.</p>
       <p>With Place names installed, the <a href="https://demo.lusil.yeah.ac/play/?view=map">pin on the map</a> adds two more suggestions. Keep <em>France</em> if that’s enough detail. Leave the city out.</p>
@@ -87,7 +100,7 @@
   </section>
   <section id="describe" class="step">
     <div>
-      <span class="number" aria-hidden="true">05</span>
+      <span class="number" aria-hidden="true">06</span>
       <h2>Find the one with the coffee cups</h2>
       <p>We left “coffee” out of the tags. We typed <em>friends drinking coffee</em> into Describe and the shot with the cups came up first.</p>
       <p>Face matching and visual search run on your computer after you <a href="/docs/#downloads">download the optional models</a>.</p>
@@ -97,7 +110,7 @@
   </section>
   <section id="themes" class="step">
     <div>
-      <span class="number" aria-hidden="true">06</span>
+      <span class="number" aria-hidden="true">07</span>
       <h2>Try the same album four ways</h2>
       <p>Back in Field Notes, open <strong>Settings → Site theme</strong>. Compare the white borders of Gallery wall with the dark background of Ambient. Preview a theme on the site before you switch. We’ll keep Original.</p>
       <p><a href="https://demo.lusil.yeah.ac/play/?view=themes">Choose a gallery theme ↗</a></p>
@@ -108,7 +121,7 @@
   </section>
   <section id="publish" class="step">
     <div>
-      <span class="number" aria-hidden="true">07</span>
+      <span class="number" aria-hidden="true">08</span>
       <h2>Publish the selection</h2>
       <p>We published the six landscapes first, then added the two Paris portraits. Open <strong>Publish</strong> to check each batch. Read the warnings, add a commit message and choose <strong>Commit and push</strong>. A static host connected to your Git repository can then build and deploy the gallery.</p>
       <p><a href="/docs/#publish">Set up publishing →</a></p>
@@ -120,7 +133,7 @@
   </section>
   <section id="gallery" class="step">
     <div>
-      <span class="number" aria-hidden="true">08</span>
+      <span class="number" aria-hidden="true">09</span>
       <h2>Visit the gallery</h2>
       <p>Follow <a href="https://demo.lusil.yeah.ac/tags/water/">water</a> from one lake to the next, or find <a href="https://demo.lusil.yeah.ac/tags/June/">June</a> in both Paris photographs. The gallery runs as a static website. Studio stays on your computer.</p>
       <p><a href="https://demo.lusil.yeah.ac/">Explore Field Notes ↗</a></p>
