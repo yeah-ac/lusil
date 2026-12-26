@@ -4,6 +4,6 @@
   "dependencies": {
     "htm": "3.1.1",
     "leaflet": "1.9.4",
-    "preact": "11.2.0"
+    "preact": "11.3.0"
   }
 }
