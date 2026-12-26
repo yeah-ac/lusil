@@ -18,6 +18,10 @@ updates:
     patterns:
       - "*"
     versioning-strategy: increase
+    ignore:
+      # @astrojs/check 0.9.12 supports TypeScript 5 and 6.
+      - dependency-name: typescript
+        versions: ["7.x"]
     groups:
       security-fixes:
         applies-to: security-updates

@@ -20,14 +20,17 @@
   },
   "dependencies": {
     "@lusil/studio": "file:../packages/studio",
-    "astro": "^7.4.13",
+    "astro": "^7.5.2",
     "piexifjs": "^1.0.6"
   },
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
-    "sharp": "^0.35.5",
+    "sharp": "^0.35.6",
     "typescript": "^6.0.3",
-    "wrangler": "^4.169.0"
+    "wrangler": "^4.176.0"
   },
-  "license": "MIT"
+  "license": "MIT",
+  "overrides": {
+    "css-what": "8.1.0"
+  }
 }
